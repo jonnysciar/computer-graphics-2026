@@ -834,7 +834,7 @@
     {
       "id": "shelf_potions",
       "VD": "VD",
-      "model": "assets/models/room_1/wall_decor/shelf_potions.mgcg",
+      "model": "assets/models/wall_decor/shelf_potions.mgcg",
       "format": "MGCG",
       "collider": {
         "type": "AABB",
@@ -844,7 +844,7 @@
     {
       "id": "potion_rack",
       "VD": "VD",
-      "model": "assets/models/room_1/wall_decor/potion_rack.mgcg",
+      "model": "assets/models/wall_decor/potion_rack.mgcg",
       "format": "MGCG",
       "collider": {
         "type": "AABB",
@@ -1205,6 +1205,126 @@
       "id": "r4_wall_shackles",
       "VD": "VD",
       "model": "assets/models/room_4/chains/wall_shackles.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_table_bottles",
+      "VD": "VD",
+      "model": "assets/models/room_5/tables/table_bottles.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_table_flasks",
+      "VD": "VD",
+      "model": "assets/models/room_5/tables/table_flasks.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_table_books",
+      "VD": "VD",
+      "model": "assets/models/room_5/tables/table_books.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r6_coffee_table",
+      "VD": "VD",
+      "model": "assets/models/room_6/tables/coffee_table.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_cauldron",
+      "VD": "VD",
+      "model": "assets/models/room_5/decorations/cauldron.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_vase_green",
+      "VD": "VD",
+      "model": "assets/models/room_5/jugs/vase_green.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_alchemy_stand",
+      "VD": "VD",
+      "model": "assets/models/room_5/props/alchemy_stand.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_crate",
+      "VD": "VD",
+      "model": "assets/models/room_5/boxes/crate.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_jug_010",
+      "VD": "VD",
+      "model": "assets/models/room_5/jugs/jug_010.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_jug_009",
+      "VD": "VD",
+      "model": "assets/models/room_5/jugs/jug_009.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r5_jug_007",
+      "VD": "VD",
+      "model": "assets/models/room_5/jugs/jug_007.mgcg",
+      "format": "MGCG",
+      "collider": {
+        "type": "AABB",
+        "visible": false
+      }
+    },
+    {
+      "id": "r6_pumpkin",
+      "VD": "VD",
+      "model": "assets/models/room_6/decorations/pumpkin.mgcg",
       "format": "MGCG",
       "collider": {
         "type": "AABB",
@@ -1625,27 +1745,27 @@
     },
     {
       "id": "wall-decor-albedo",
-      "texture": "assets/textures/room_1/wall_decor/wall_decor_albedo.png",
+      "texture": "assets/textures/wall_decor/wall_decor_albedo.png",
       "format": "C"
     },
     {
       "id": "wall-decor-normal",
-      "texture": "assets/textures/room_1/wall_decor/wall_decor_normal.png",
+      "texture": "assets/textures/wall_decor/wall_decor_normal.png",
       "format": "D"
     },
     {
       "id": "wall-decor-metallic",
-      "texture": "assets/textures/room_1/wall_decor/wall_decor_metallic.png",
+      "texture": "assets/textures/wall_decor/wall_decor_metallic.png",
       "format": "D"
     },
     {
       "id": "wall-decor-roughness",
-      "texture": "assets/textures/room_1/wall_decor/wall_decor_roughness.png",
+      "texture": "assets/textures/wall_decor/wall_decor_roughness.png",
       "format": "D"
     },
     {
       "id": "wall-decor-ao",
-      "texture": "assets/textures/room_1/wall_decor/wall_decor_ao.png",
+      "texture": "assets/textures/wall_decor/wall_decor_ao.png",
       "format": "D"
     },
     {
@@ -2026,6 +2146,181 @@
     {
       "id": "r4-chains-ao",
       "texture": "assets/textures/room_4/chains/chains_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-tables-albedo",
+      "texture": "assets/textures/room_5/tables/tables_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r5-tables-normal",
+      "texture": "assets/textures/room_5/tables/tables_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-tables-metallic",
+      "texture": "assets/textures/room_5/tables/tables_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-tables-roughness",
+      "texture": "assets/textures/room_5/tables/tables_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-tables-ao",
+      "texture": "assets/textures/room_5/tables/tables_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-tables-albedo",
+      "texture": "assets/textures/room_6/tables/tables_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r6-tables-normal",
+      "texture": "assets/textures/room_6/tables/tables_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-tables-metallic",
+      "texture": "assets/textures/room_6/tables/tables_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-tables-roughness",
+      "texture": "assets/textures/room_6/tables/tables_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-tables-ao",
+      "texture": "assets/textures/room_6/tables/tables_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-decorations-albedo",
+      "texture": "assets/textures/room_5/decorations/decorations_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r5-decorations-normal",
+      "texture": "assets/textures/room_5/decorations/decorations_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-decorations-metallic",
+      "texture": "assets/textures/room_5/decorations/decorations_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-decorations-roughness",
+      "texture": "assets/textures/room_5/decorations/decorations_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-decorations-ao",
+      "texture": "assets/textures/room_5/decorations/decorations_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-jugs-albedo",
+      "texture": "assets/textures/room_5/jugs/jugs_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r5-jugs-normal",
+      "texture": "assets/textures/room_5/jugs/jugs_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-jugs-metallic",
+      "texture": "assets/textures/room_5/jugs/jugs_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-jugs-roughness",
+      "texture": "assets/textures/room_5/jugs/jugs_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-jugs-ao",
+      "texture": "assets/textures/room_5/jugs/jugs_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-props-albedo",
+      "texture": "assets/textures/room_5/props/props_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r5-props-normal",
+      "texture": "assets/textures/room_5/props/props_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-props-metallic",
+      "texture": "assets/textures/room_5/props/props_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-props-roughness",
+      "texture": "assets/textures/room_5/props/props_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-props-ao",
+      "texture": "assets/textures/room_5/props/props_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-boxes-albedo",
+      "texture": "assets/textures/room_5/boxes/boxes_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r5-boxes-normal",
+      "texture": "assets/textures/room_5/boxes/boxes_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-boxes-metallic",
+      "texture": "assets/textures/room_5/boxes/boxes_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-boxes-roughness",
+      "texture": "assets/textures/room_5/boxes/boxes_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r5-boxes-ao",
+      "texture": "assets/textures/room_5/boxes/boxes_ao.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-decorations-albedo",
+      "texture": "assets/textures/room_6/decorations/decorations_albedo.png",
+      "format": "C"
+    },
+    {
+      "id": "r6-decorations-normal",
+      "texture": "assets/textures/room_6/decorations/decorations_normal.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-decorations-metallic",
+      "texture": "assets/textures/room_6/decorations/decorations_metallic.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-decorations-roughness",
+      "texture": "assets/textures/room_6/decorations/decorations_roughness.png",
+      "format": "D"
+    },
+    {
+      "id": "r6-decorations-ao",
+      "texture": "assets/textures/room_6/decorations/decorations_ao.png",
       "format": "D"
     }
   ],
@@ -4236,7 +4531,7 @@
         {
           "id": "carpet_r15c7",
           "solid": false,
-          "model": "carpet_corner",
+          "model": "carpet_edge",
           "translate": [1.0, -0.03, -15.0],
           "eulerAngles": [0.0, 180.0, 0.0],
           "scale": [2.0, 2.0, 2.0],
@@ -4251,9 +4546,9 @@
         {
           "id": "carpet_r15c8",
           "solid": false,
-          "model": "carpet_corner",
+          "model": "carpet_edge",
           "translate": [-1.0, -0.03, -15.0],
-          "eulerAngles": [0.0, -90.0, 0.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
           "scale": [2.0, 2.0, 2.0],
           "texture": [
             "red-rug-albedo",
@@ -6121,6 +6416,1236 @@
             "r4-chains-metallic",
             "r4-chains-roughness",
             "r4-chains-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r0c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -17.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r0c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -17.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r1c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -19.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r1c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -19.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r2c2",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [3.0, -0.03, -21.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r2c3",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [1.0, 0.002, -21.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r2c4",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [-1.0, 0.002, -21.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r2c5",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [-3.0, -0.03, -21.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r3c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [3.0, -0.03, -23.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r3c3",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [1.0, 0.002, -23.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r3c4",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [-1.0, 0.002, -23.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r3c5",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-3.0, -0.03, -23.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r4c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [3.0, -0.03, -25.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r4c3",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [1.0, 0.002, -25.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r4c4",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [-1.0, 0.002, -25.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r4c5",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-3.0, -0.03, -25.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r5c2",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [3.0, -0.03, -27.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r5c3",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [1.0, 0.002, -27.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r5c4",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [-1.0, 0.002, -27.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r5c5",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [-3.0, -0.03, -27.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r6c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -29.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r6c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -29.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r7c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -31.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet5_r7c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -31.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r0c1",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -33.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r0c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -33.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r1c1",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [1.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r1c2",
+          "solid": false,
+          "model": "carpet_center",
+          "translate": [-1.0, 0.002, -35.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r1c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-3.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r2c1",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [1.0, -0.03, -37.0],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r2c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-1.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet6_r2c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-3.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c0",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-5.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c1",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-7.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-9.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-11.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-13.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c5",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-15.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c6",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-17.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c7",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-19.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c8",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-21.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c9",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-23.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c10",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-25.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c11",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-27.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c12",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-29.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c13",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-31.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c14",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-33.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r0c15",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [-35.0, -0.03, -35.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c0",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-5.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c1",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-7.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c2",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-9.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c3",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-11.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c4",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-13.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c5",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-15.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c6",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-17.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c7",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-19.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c8",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-21.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c9",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-23.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c10",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-25.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c11",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-27.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c12",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-29.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c13",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-31.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c14",
+          "solid": false,
+          "model": "carpet_edge",
+          "translate": [-33.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "carpet7_r1c15",
+          "solid": false,
+          "model": "carpet_corner",
+          "translate": [-35.0, -0.03, -37.0],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "red-rug-albedo",
+            "red-rug-normal",
+            "red-rug-metallic",
+            "red-rug-roughness",
+            "red-rug-ao"
+          ]
+        },
+        {
+          "id": "room5_table_bottles",
+          "solid": true,
+          "model": "r5_table_bottles",
+          "translate": [6.565, 1.963, -24.18],
+          "eulerAngles": [0.0, -90.0, 0.0],
+          "scale": [2.8, 2.8, 2.8],
+          "texture": [
+            "r5-tables-albedo",
+            "r5-tables-normal",
+            "r5-tables-metallic",
+            "r5-tables-roughness",
+            "r5-tables-ao"
+          ]
+        },
+        {
+          "id": "room5_table_flasks",
+          "solid": true,
+          "model": "r5_table_flasks",
+          "translate": [-5.0, 1.183, -17.38],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [1.8, 1.8, 1.8],
+          "texture": [
+            "r5-tables-albedo",
+            "r5-tables-normal",
+            "r5-tables-metallic",
+            "r5-tables-roughness",
+            "r5-tables-ao"
+          ]
+        },
+        {
+          "id": "room5_table_books",
+          "solid": true,
+          "model": "r5_table_books",
+          "translate": [-5.0, 2.431, -30.45],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.0, 2.0, 2.0],
+          "texture": [
+            "r5-tables-albedo",
+            "r5-tables-normal",
+            "r5-tables-metallic",
+            "r5-tables-roughness",
+            "r5-tables-ao"
+          ]
+        },
+        {
+          "id": "room6_coffee_table",
+          "solid": true,
+          "model": "r6_coffee_table",
+          "translate": [3.0, 0.0, -39.0],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [4.5, 3.375, 4.5],
+          "texture": [
+            "r6-tables-albedo",
+            "r6-tables-normal",
+            "r6-tables-metallic",
+            "r6-tables-roughness",
+            "r6-tables-ao"
+          ]
+        },
+        {
+          "id": "room5_cauldron",
+          "solid": true,
+          "model": "r5_cauldron",
+          "translate": [-5.97, 2.226, -23.52],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [4.0, 4.0, 4.0],
+          "texture": [
+            "r5-decorations-albedo",
+            "r5-decorations-normal",
+            "r5-decorations-metallic",
+            "r5-decorations-roughness",
+            "r5-decorations-ao"
+          ]
+        },
+        {
+          "id": "room5_vase_green_big",
+          "solid": true,
+          "model": "r5_vase_green",
+          "translate": [6.85, 1.132, -20.15],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.5, 2.5, 2.5],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room5_vase_green_small",
+          "solid": true,
+          "model": "r5_vase_green",
+          "translate": [5.4, 0.815, -19.55],
+          "eulerAngles": [0.0, 30.0, 0.0],
+          "scale": [1.8, 1.8, 1.8],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room5_alchemy_stand",
+          "solid": false,
+          "model": "r5_alchemy_stand",
+          "translate": [-3.65, 1.949, -17.38],
+          "eulerAngles": [0.0, 180.0, 0.0],
+          "scale": [1.3, 1.3, 1.3],
+          "texture": [
+            "r5-props-albedo",
+            "r5-props-normal",
+            "r5-props-metallic",
+            "r5-props-roughness",
+            "r5-props-ao"
+          ]
+        },
+        {
+          "id": "room5_crate_big",
+          "solid": true,
+          "model": "r5_crate",
+          "translate": [6.4, 1.041, -17.55],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [3.5, 3.5, 3.5],
+          "texture": [
+            "r5-boxes-albedo",
+            "r5-boxes-normal",
+            "r5-boxes-metallic",
+            "r5-boxes-roughness",
+            "r5-boxes-ao"
+          ]
+        },
+        {
+          "id": "room5_crate_small",
+          "solid": false,
+          "model": "r5_crate",
+          "translate": [6.4, 2.742, -17.55],
+          "eulerAngles": [0.0, 20.0, 0.0],
+          "scale": [2.2, 2.2, 2.2],
+          "texture": [
+            "r5-boxes-albedo",
+            "r5-boxes-normal",
+            "r5-boxes-metallic",
+            "r5-boxes-roughness",
+            "r5-boxes-ao"
+          ]
+        },
+        {
+          "id": "room5_jug_010",
+          "solid": true,
+          "model": "r5_jug_010",
+          "translate": [6.95, 0.945, -30.1],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room5_jug_009",
+          "solid": true,
+          "model": "r5_jug_009",
+          "translate": [5.55, 1.137, -30.65],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room5_jug_007",
+          "solid": true,
+          "model": "r5_jug_007",
+          "translate": [6.65, 0.744, -28.7],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room5_jug_007_small",
+          "solid": true,
+          "model": "r5_jug_007",
+          "translate": [5.7, 0.595, -29.45],
+          "eulerAngles": [0.0, 0.0, 0.0],
+          "scale": [2.4, 2.4, 2.4],
+          "texture": [
+            "r5-jugs-albedo",
+            "r5-jugs-normal",
+            "r5-jugs-metallic",
+            "r5-jugs-roughness",
+            "r5-jugs-ao"
+          ]
+        },
+        {
+          "id": "room6_pumpkin",
+          "solid": false,
+          "model": "r6_pumpkin",
+          "translate": [2.994, 2.646, -38.999],
+          "eulerAngles": [0.0, -30.0, 0.0],
+          "scale": [1.584, 1.584, 1.584],
+          "texture": [
+            "r6-decorations-albedo",
+            "r6-decorations-normal",
+            "r6-decorations-metallic",
+            "r6-decorations-roughness",
+            "r6-decorations-ao"
+          ]
+        },
+        {
+          "id": "room5_shelf_potions",
+          "solid": false,
+          "model": "shelf_potions",
+          "translate": [-7.15, 5.139, -20.0],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "wall-decor-albedo",
+            "wall-decor-normal",
+            "wall-decor-metallic",
+            "wall-decor-roughness",
+            "wall-decor-ao"
+          ]
+        },
+        {
+          "id": "room5_potion_rack_1",
+          "solid": false,
+          "model": "potion_rack",
+          "translate": [-7.615, 5.017, -26.53],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "wall-decor-albedo",
+            "wall-decor-normal",
+            "wall-decor-metallic",
+            "wall-decor-roughness",
+            "wall-decor-ao"
+          ]
+        },
+        {
+          "id": "room5_potion_rack_2",
+          "solid": false,
+          "model": "potion_rack",
+          "translate": [-7.615, 5.017, -28.97],
+          "eulerAngles": [0.0, 90.0, 0.0],
+          "scale": [3.0, 3.0, 3.0],
+          "texture": [
+            "wall-decor-albedo",
+            "wall-decor-normal",
+            "wall-decor-metallic",
+            "wall-decor-roughness",
+            "wall-decor-ao"
           ]
         }
       ]
