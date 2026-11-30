@@ -9,6 +9,9 @@ struct UniformBufferObject {
     alignas(16) glm::mat4 mvpMat;
     alignas(16) glm::mat4 mMat;
     alignas(16) glm::mat4 nMat;
+    alignas(16) glm::vec4 lmRect;
+    alignas(16) glm::vec4 lmBoxMin;
+    alignas(16) glm::vec4 lmBoxSize;
 };
 
 struct GlobalUniformBufferObject {

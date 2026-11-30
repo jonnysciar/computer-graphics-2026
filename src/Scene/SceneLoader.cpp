@@ -3,7 +3,11 @@
 #include "CameraController.hpp"
 #include "GameStatus.hpp"
 #include "Player.hpp"
+#include "StaticLightBaker.hpp"
+#include "modules/Scene.hpp"
 #include "uniform_buffers.hpp"
+
+#include <glm/gtx/string_cast.hpp>
 
 #include <algorithm>
 #include <array>
@@ -12,6 +16,7 @@
 #include <glm/geometric.hpp>
 #include <iostream>
 #include <iterator>
+#include <ranges>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -19,14 +24,17 @@
 std::vector<PipelineAndTexturesDefs>
 SceneLoader::generateTextureDef(std::string_view tech_name, std::vector<Pipeline> &pipelines, int numTextures) {
     std::vector<TextureDefs> textDefs;
-    textDefs.reserve(numTextures);
+    textDefs.reserve(numTextures + 3);
 
     for (int i = 0; i < numTextures; i++) {
         textDefs.emplace_back(true, i, VkDescriptorImageInfo{});
     }
 
-    if (tech_name == "General")
+    if (tech_name == "General") {
         textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
+        textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
+        textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
+    }
 
     std::vector<PipelineAndTexturesDefs> pts;
     pts.reserve(pipelines.size());
@@ -70,7 +78,9 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
             {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(UniformBufferObject), 1},
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(GlobalUniformBufferObject), 1},
              {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures},
-             {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 5, 1}});
+             {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 5, 1},
+             {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 6, 1},
+             {5, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 7, 1}});
 
     } else if (tech_name == "Emissive") {
         dsl.init(
@@ -90,7 +100,6 @@ void SceneLoader::generatePipelines(nlohmann::json &jsonFile, VkDevice dev, VkPh
     for (auto &technique : jsonFile.at("instances")) {
         std::string tech_name = technique.at("technique");
         int numTextures = technique.at("elements")[0].at("texture").size();
-        ;
 
         if (dslMap.contains(tech_name))
             continue;
@@ -186,6 +195,10 @@ void SceneLoader::generalUpdateUB(int currentImage, GameStatus &gameStatus, Came
         ubo.mMat = instance->Wm;
         ubo.mvpMat = cameraController.viewPrjMat * ubo.mMat;
         ubo.nMat = glm::inverse(glm::transpose(ubo.mMat));
+
+        ubo.lmRect = lmInfo.at(instance).rect;
+        ubo.lmBoxMin = lmInfo.at(instance).boxMin;
+        ubo.lmBoxSize = lmInfo.at(instance).boxSize;
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
         instance->DS[0][0]->map(currentImage, &gubo, 1);
@@ -284,15 +297,27 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         }
     }
 
-    this->bp->DPSZs.uniformBlocksInPool += numElem * 5;
-    this->bp->DPSZs.texturesInPool += numElem * 10;
-    this->bp->DPSZs.setsInPool += numElem * 3;
+    // TODO check
+    this->bp->DPSZs.uniformBlocksInPool += numElem * 20;
+    this->bp->DPSZs.texturesInPool += numElem * 20;
+    this->bp->DPSZs.setsInPool += numElem * 10;
 
     int nPasses = pMap.begin()->second.size();
     if (scene.init(this->bp, nPasses, vdrs, prs, scene_json.data()) != 0) {
         std::cout << "ERROR LOADING THE SCENE\n";
         exit(-1);
     }
+
+    buildLightmapLayout();
+    slb.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv", "shaders/lightmap_bake.frag.spv",
+                      2048, 2048);
+
+    ShadowMapperParams bp2;
+    bp2.resolution = 512;
+    bakeSM.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
+    bakeSM.attachScene(&scene, [](const Instance &in) {
+        return !in.id->starts_with("flame") && !in.id->starts_with("door"); // static casters only; adapt the ids
+    });
 
     for (auto &sm : smMap | std::views::values) {
         sm.attachScene(&scene, [](const Instance &inst) -> bool { return !inst.id->starts_with("flame"); });
@@ -397,6 +422,12 @@ void SceneLoader::pipelinesAndDescriptorSetsInit() {
         }
     }
 
+    bakeSM.pipelinesAndDescriptorSetsInit();
+    slb.pipelinesAndDescriptorSetsInit(bakeSM.getViewAndSampler());
+
+    scene.TechniqueIds["General"]->PT[0].texDefs[0][6].info = slb.getLightmapDescriptorInfo();
+    scene.TechniqueIds["General"]->PT[0].texDefs[0][7].info = slb.getLightDirDescriptorInfo();
+
     // Not fully functional in case of different DSL
     for (auto &[tech_name, sm] : smMap) {
         sm.pipelinesAndDescriptorSetsInit();
@@ -420,7 +451,9 @@ void SceneLoader::populateCommandBuffer(VkCommandBuffer commandBuffer, int curre
     rp.end(commandBuffer);
 }
 
-void SceneLoader::updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
+void SceneLoader::updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController,
+                                      float deltaT) {
+    rebakeIfRequested(gameStatus, deltaT);
     generalUpdateUB(currentImage, gameStatus, cameraController);
     emissiveUpdateUB(currentImage, gameStatus, cameraController);
     armsUpdateUB(currentImage, gameStatus, cameraController);
@@ -446,6 +479,9 @@ void SceneLoader::cleanUp() {
         }
     }
 
+    bakeSM.localCleanup();
+    slb.localCleanup();
+
     for (auto &sm : smMap | std::views::values) {
         sm.localCleanup();
     }
@@ -461,10 +497,92 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
         }
     }
 
+    slb.pipelinesAndDescriptorSetsCleanup();
+
+    bakeSM.pipelinesAndDescriptorSetsCleanup();
     for (auto &sm : smMap | std::views::values) {
         sm.pipelinesAndDescriptorSetsCleanup();
     }
 
     scene.pipelinesAndDescriptorSetsCleanup();
     rp.cleanup();
+}
+
+void SceneLoader::setLights(GameStatus &gs) {
+    auto lights = gs.torches | std::views::filter([](const Torch &t) { return t.on; }) |
+                  std::views::transform([](const Torch &t) {
+                      return StaticPointLight{.position = t.pos, .beta = t.BETA, .color = t.color, .g = t.g};
+                  });
+
+    slb.setLights({lights.begin(), lights.end()});
+}
+
+void SceneLoader::bakeMap(GameStatus &gs) {
+    auto instances = collectBakeInstances();
+    std::vector<glm::vec4> lightPos;
+    lightPos.resize(gs.torches.size());
+    for (std::size_t k = 0; k < lightPos.size() && k < gs.torches.size(); k++) {
+        lightPos[k] = glm::vec4(gs.torches[k].pos, 1.0f);
+    }
+    slb.bake(scene, instances, lmInfo, bakeSM, lightPos);
+}
+
+void SceneLoader::buildLightmapLayout() {
+    std::vector<Instance *> bakeList = collectBakeInstances();
+    const int g = static_cast<int>(std::ceil(std::sqrt(static_cast<float>(bakeList.size()))));
+    const float cell = 1.0f / g;
+
+    for (size_t k = 0; k < bakeList.size(); ++k) {
+        Instance *inst = bakeList[k];
+        auto *m = scene.M[inst->Mid];
+
+        const size_t stride = m->getVD()->Bindings[0].stride; // == sizeof(Vertex)
+        const size_t count = m->vertices.size() / stride;
+
+        glm::vec3 mn(FLT_MAX), mx(-FLT_MAX);
+        for (size_t i = 0; i < count; ++i) {
+            const auto *v = reinterpret_cast<const Vertex *>(m->vertices.data() + i * stride);
+            mn = glm::min(mn, v->pos);
+            mx = glm::max(mx, v->pos);
+        }
+
+        lmInfo[inst] = {glm::vec4((k % g) * cell, (k / g) * cell, cell, cell), glm::vec4(mn, 0.0f),
+                        glm::vec4(mx - mn, 0.0f)};
+    }
+}
+
+std::vector<Instance *> SceneLoader::collectBakeInstances() {
+    std::vector<Instance *> instances;
+
+    for (int k = 0; k < scene.TechniqueInstanceCount; k++) {
+        const TechniqueInstances &ti = scene.TI[k];
+        std::string techName = (ti.T && ti.T->id) ? *ti.T->id : "";
+
+        // Example filter: skip non-General or dynamic techniques if needed
+        if (techName != "General")
+            continue;
+
+        instances.reserve(ti.InstanceCount);
+        for (int j = 0; j < ti.InstanceCount; j++) {
+            Instance &inst = ti.I[j];
+            std::string instId = inst.id ? *inst.id : "";
+
+            if (inst.Mid >= 0 && inst.Mid < scene.ModelCount && scene.M[inst.Mid] != nullptr) {
+                instances.push_back(&inst);
+            }
+        }
+    }
+
+    return instances;
+}
+
+void SceneLoader::rebakeIfRequested(GameStatus &gs, float dt) {
+    rebakeCooldown = std::max(0.0f, rebakeCooldown - dt);
+    if (!gs.rebakePending || rebakeCooldown > 0.0f)
+        return;
+
+    gs.rebakePending = false;
+    rebakeCooldown = 0.5f; // coalesce bursts of requests
+    setLights(gs);         // refresh positions/colors/on-off of the static lights
+    bakeMap(gs);           // same function as the first bake
 }

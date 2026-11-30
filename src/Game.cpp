@@ -32,6 +32,7 @@ void Game::localInit() {
     hudManager = std::make_unique<HudManager>(this, windowWidth, windowHeight);
 
     gameStatus.loadLights("assets/models/lights.json");
+    sceneLoader->setLights(gameStatus);
 
     sceneHandlers.push_back(std::make_unique<Room1Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
     sceneHandlers.push_back(std::make_unique<Room2Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
@@ -56,6 +57,8 @@ void Game::pipelinesAndDescriptorSetsInit() {
     sceneLoader->pipelinesAndDescriptorSetsInit();
     hudManager->pipelinesAndDescriptorSetsInit();
 
+    sceneLoader->bakeMap(gameStatus);
+
     // the shadow casters' descriptor sets are recreated: their uniforms must be written again
     gameStatus.shadowsDirty = true;
 }
@@ -68,7 +71,7 @@ void Game::updateUniformBuffer(uint32_t currentImage) {
 
     std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->checkInteractionReach(gameStatus); });
 
-    sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController);
+    sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController, deltaT);
     updateShadows(currentImage);
 
     hudManager->updateUniformBuffer(currentImage, gameStatus, deltaT);

@@ -43,6 +43,7 @@ class GameStatus : public Listener<Key> {
 
     // the shadow maps must be rendered again (start, window resize, an object moved)
     bool shadowsDirty = true;
+    bool rebakePending = false;
 
     // room the player is in (0 = not known yet), updated by SceneLoader
     int playerRoom = 0;
