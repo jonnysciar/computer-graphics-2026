@@ -19,7 +19,6 @@ class SceneLoader {
     std::map<std::string, DescriptorSetLayout> dslMap;
     std::map<std::string, VertexDescriptor> vdMap;
     std::map<std::string, std::vector<Pipeline>> pMap;
-    ShadowMapper shadowMapper;
 
     Scene scene;
 
@@ -30,17 +29,10 @@ class SceneLoader {
 
     std::unique_ptr<CollisionDetector> collisionDetector;
 
-    // footprint of each room, from the colliders of its walls and roof
-    std::map<int, AABBextents> roomBounds;
-
-    // world matrix of each instance at the last check, to detect the objects that moved
-    std::vector<glm::mat4> lastWm;
-
     StaticLightMapper staticLightMapper;
-
+    ShadowMapper shadowMapper;
     std::unordered_map<const Instance *, StaticLightMapper::LightmapInfo> lmInfo;
-
-    float rebakeCooldown = 0.0f;
+    std::vector<glm::vec4> lightPos;
 
     static std::vector<PipelineAndTexturesDefs> generateTextureDef(std::string_view tech_name,
                                                                    std::vector<Pipeline> &pipelines, int numTextures);
@@ -54,6 +46,9 @@ class SceneLoader {
     void armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
 
   public:
+    static void staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p);
+    static void staticLightMapSubmitPlaceholder(VkCommandBuffer, int, void *);
+
     SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice dev, VkPhysicalDevice physicalDev, int w, int h);
 
     void onResize(int newW, int newH);
@@ -62,8 +57,7 @@ class SceneLoader {
 
     void populateCommandBuffer(VkCommandBuffer commandBuffer, int currentImage);
 
-    void updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController,
-                             float deltaT);
+    void updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
 
     const std::vector<Instance *> &getInstances();
 
@@ -77,7 +71,7 @@ class SceneLoader {
 
     void setLights(GameStatus &gs);
 
-    void computeStaticLightMap(GameStatus &gs);
+    void updateStaticLightMap(GameStatus &gs);
 
     void buildLightmapLayout();
 

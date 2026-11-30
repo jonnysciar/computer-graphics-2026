@@ -27,7 +27,7 @@ void Game::onWindowResize(int w, int h) {
 void Game::localInit() {
     sceneLoader = std::make_unique<SceneLoader>(this, "assets/models/scene.json", device, physicalDevice, windowWidth,
                                                 windowHeight);
-    submitCommandBuffer("main", 0, populateCommandBufferAccess, this);
+    submitCommandBuffer("main", 1, populateCommandBufferAccess, this);
 
     hudManager = std::make_unique<HudManager>(this, windowWidth, windowHeight);
 
@@ -55,11 +55,6 @@ void Game::localInit() {
 void Game::pipelinesAndDescriptorSetsInit() {
     sceneLoader->pipelinesAndDescriptorSetsInit();
     hudManager->pipelinesAndDescriptorSetsInit();
-
-    sceneLoader->computeStaticLightMap(gameStatus);
-
-    // the shadow casters' descriptor sets are recreated: their uniforms must be written again
-    gameStatus.shadowsDirty = true;
 }
 
 // Here is where you update the uniforms.
@@ -70,7 +65,7 @@ void Game::updateUniformBuffer(uint32_t currentImage) {
 
     std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->checkInteractionReach(gameStatus); });
 
-    sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController, deltaT);
+    sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController);
     hudManager->updateUniformBuffer(currentImage, gameStatus, deltaT);
 }
 

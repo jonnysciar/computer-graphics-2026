@@ -11,14 +11,6 @@ class BaseProjectAccess : public BaseProject {
 
   public:
     static VkFormat findDepthFormatAccess(BaseProject *bp) { return getPtr(bp)->findDepthFormat(); }
-    static VkCommandBuffer beginSingleTimeCommandsAccess(BaseProject *bp) {
-        return getPtr(bp)->beginSingleTimeCommands();
-    }
-    static void endSingleTimeCommandsAccess(BaseProject *bp, VkCommandBuffer cmd) {
-        getPtr(bp)->endSingleTimeCommands(cmd);
-    }
-    static std::vector<VkImage> &swapChainImagesAccess(BaseProject *bp) { return getPtr(bp)->swapChainImages; }
-    static void waitIdleAccess(BaseProject *bp) { vkDeviceWaitIdle(getPtr(bp)->device); }
 };
 
 struct StaticPointLight {
@@ -155,35 +147,25 @@ class StaticLightMapper {
         rp.destroy();
     }
 
-    void bake(Scene &scene, const std::vector<Instance *> &instances,
-              const std::unordered_map<const Instance *, LightmapInfo> &lmInfo, ShadowMapper &sm,
-              const std::vector<glm::vec4> &lightPos) {
-        BaseProjectAccess::waitIdleAccess(bp); // nobody may be reading the lightmap
+    void record(VkCommandBuffer cmd, int img, Scene &scene, const std::vector<Instance *> &instances,
+                const std::unordered_map<const Instance *, LightmapInfo> &lmInfo, ShadowMapper &sm,
+                const std::vector<glm::vec4> &lightPos) {
+        // Per-image UBOs: this image's previous use has already finished (drawFrame waits its fence)
+        ds.map(img, &lightData, 0);
+        sm.updateUniformBuffer(img, lightPos);
 
-        for (size_t i = 0; i < BaseProjectAccess::swapChainImagesAccess(bp).size(); ++i)
-            ds.map(static_cast<int>(i), &lightData, 0); // refreshes the lights every time
-
-        sm.updateUniformBuffer(0, lightPos); // current Wm of every caster
-
-        VkCommandBuffer cmd = BaseProjectAccess::beginSingleTimeCommandsAccess(bp);
-        sm.populateCommandBuffer(cmd, 0);
-        rp.begin(cmd, 0);
+        sm.populateCommandBuffer(cmd, img);
+        rp.begin(cmd, 0); // the baker's render pass has a single framebuffer
         p.bind(cmd);
-
         for (Instance *inst : instances) {
-            if (!inst)
-                continue;
-
             BakePushConstants pc{inst->Wm, lmInfo.at(inst)};
             vkCmdPushConstants(cmd, p.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(pc), &pc);
-            ds.bind(cmd, p, 0, 0);
+            ds.bind(cmd, p, 0, img);
             auto *m = scene.M[inst->Mid];
             m->bind(cmd);
             vkCmdDrawIndexed(cmd, static_cast<uint32_t>(m->indices.size()), 1, 0, 0, 0);
         }
-
         rp.end(cmd);
-        BaseProjectAccess::endSingleTimeCommandsAccess(bp, cmd); // submits and waits
     }
 
     VkDescriptorImageInfo getLightmapDescriptorInfo() { return rp.attachments[0].getViewAndSampler(); }

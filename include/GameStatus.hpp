@@ -41,9 +41,8 @@ class GameStatus : public Listener<Key> {
     Settings settings{};
     std::vector<Torch> torches;
 
-    // the shadow maps must be rendered again (start, window resize, an object moved)
-    bool shadowsDirty = true;
-    bool rebakePending = false;
+    bool lightMapPending = true;
+    bool lightMapRunning = false;
 
     // room the player is in (0 = not known yet), updated by SceneLoader
     int playerRoom = 0;

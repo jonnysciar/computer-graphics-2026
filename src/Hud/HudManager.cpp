@@ -140,7 +140,7 @@ void HudManager::buildMesh() {
     auto *cmdBuf = new HudManager::CmdBufStruct();
     cmdBuf->hudManager = this;
     cmdBuf->mesh = this->m;
-    bp->submitCommandBuffer("hud", 1, HudManager::populateCmdBufferAccess, cmdBuf, HudManager::freeCmdBufferAccess);
+    bp->submitCommandBuffer("hud", 2, HudManager::populateCmdBufferAccess, cmdBuf, HudManager::freeCmdBufferAccess);
 }
 
 void HudManager::buildFPS(GameStatus &gs, float deltaT) {

@@ -25,16 +25,14 @@ class CameraController {
 
     glm::mat4 viewPrjMat = glm::mat4(1.0f);
 
-    CameraController();
+    CameraController() = default;
 
     // If collisionDetector is given, the movement is stopped by the solid colliders
     glm::vec3 computePos(glm::vec3 pos, glm::vec3 m, glm::vec3 r, float deltaT);
     void updateViewPrjMat(glm::vec3 pos);
     glm::mat4 computeAttachedModelMat(glm::vec3 pos, glm::vec3 localOffset) const;
-    bool frustumIntersect(const glm::vec3 &c, float r) const;
     void onResize(int w, int h);
 
   private:
     glm::mat4 computeViewMat(glm::vec3 pos) const;
-    void updateFrustum();
 };

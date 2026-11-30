@@ -7,6 +7,7 @@
 #include "modules/Scene.hpp"
 #include "uniform_buffers.hpp"
 
+#include <functional>
 #include <glm/gtx/string_cast.hpp>
 
 #include <algorithm>
@@ -198,6 +199,14 @@ void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraC
     }
 }
 
+void SceneLoader::staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p) {
+    auto *self = static_cast<SceneLoader *>(p);
+    self->staticLightMapper.record(cb, img, self->scene, self->collectGeneralInstances(), self->lmInfo,
+                                   self->shadowMapper, self->lightPos);
+}
+
+void SceneLoader::staticLightMapSubmitPlaceholder(VkCommandBuffer, int, void *) {}
+
 SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice dev, VkPhysicalDevice physicalDev,
                          int w, int h)
     : bp(bp), w(w), h(h) {
@@ -253,9 +262,8 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         }
     }
 
-    std::ranges::transform(instances, std::back_inserter(lastWm), [](const Instance *inst) { return inst->Wm; });
-
     rp.init(this->bp);
+    bp->submitCommandBuffer("bake", 0, staticLightMapSubmitPlaceholder, nullptr);
 }
 
 void SceneLoader::onResize(int newW, int newH) {
@@ -290,9 +298,8 @@ void SceneLoader::populateCommandBuffer(VkCommandBuffer commandBuffer, int curre
     rp.end(commandBuffer);
 }
 
-void SceneLoader::updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController,
-                                      float deltaT) {
-    rebakeIfRequested(gameStatus, deltaT);
+void SceneLoader::updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
+    updateStaticLightMap(gameStatus);
     generalUpdateUB(currentImage, gameStatus, cameraController);
     emissiveUpdateUB(currentImage, gameStatus, cameraController);
     armsUpdateUB(currentImage, gameStatus, cameraController);
@@ -348,14 +355,28 @@ void SceneLoader::setLights(GameStatus &gs) {
     staticLightMapper.updateBakeUniform({lights.begin(), lights.end()}, gs.settings.enableShadows);
 }
 
-void SceneLoader::computeStaticLightMap(GameStatus &gs) {
-    auto instances = collectGeneralInstances();
-    std::vector<glm::vec4> lightPos;
-    lightPos.resize(gs.torches.size());
-    for (std::size_t k = 0; k < lightPos.size() && k < gs.torches.size(); k++) {
-        lightPos[k] = glm::vec4(gs.torches[k].pos, 1.0f);
+void SceneLoader::updateStaticLightMap(GameStatus &gs) {
+    if (gs.lightMapRunning) {
+        // it was recorded and executed last frame: replace it with the no-op version
+        bp->submitCommandBuffer("bake", 0, staticLightMapSubmitPlaceholder, nullptr);
+        gs.lightMapRunning = false;
+        return;
     }
-    staticLightMapper.bake(scene, instances, lmInfo, shadowMapper, lightPos);
+
+    if (!gs.lightMapPending) {
+        return;
+    }
+
+    auto instances = collectGeneralInstances();
+    this->lightPos.resize(gs.torches.size());
+    for (std::size_t k = 0; k < this->lightPos.size() && k < gs.torches.size(); k++) {
+        this->lightPos[k] = glm::vec4(gs.torches[k].pos, 1.0f);
+    }
+
+    gs.lightMapPending = false;
+    setLights(gs);
+    bp->submitCommandBuffer("bake", 0, staticLightMapSubmitAccess, this);
+    gs.lightMapRunning = true;
 }
 
 void SceneLoader::buildLightmapLayout() {
@@ -404,15 +425,4 @@ std::vector<Instance *> SceneLoader::collectGeneralInstances() {
     }
 
     return generalInstances;
-}
-
-void SceneLoader::rebakeIfRequested(GameStatus &gs, float dt) {
-    rebakeCooldown = std::max(0.0f, rebakeCooldown - dt);
-    if (!gs.rebakePending || rebakeCooldown > 0.0f)
-        return;
-
-    gs.rebakePending = false;
-    rebakeCooldown = 0.5f;     // coalesce bursts of requests
-    setLights(gs);             // refresh positions/colors/on-off of the static lights
-    computeStaticLightMap(gs); // same function as the first bake
 }

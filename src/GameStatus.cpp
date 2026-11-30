@@ -80,7 +80,7 @@ void GameStatus::onEvent(Key key) {
         std::cout << "Show FPS is " << (settings.showFps ? "enabled" : "disabled") << std::endl;
         break;
     case GLFW_KEY_E:
-        rebakePending = true;
+        lightMapPending = true;
         break;
     default:
         break;
