@@ -15,9 +15,6 @@ struct UniformBufferObject {
 };
 
 struct GlobalUniformBufferObject {
-    alignas(16) glm::vec4 lightColor[NUM_LIGHTS];
-    alignas(16) glm::vec4 lightPos[NUM_LIGHTS];
-    alignas(16) glm::vec4 lightParams[NUM_LIGHTS];
     alignas(16) glm::vec4 playerPos;
     alignas(16) glm::vec4 settings;
 };

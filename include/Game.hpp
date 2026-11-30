@@ -39,7 +39,6 @@ class Game : public BaseProject {
 
   public:
     static void populateCommandBufferAccess(VkCommandBuffer commandBuffer, int currentImage, void *params);
-    static void populateShadowCommandBufferAccess(VkCommandBuffer commandBuffer, int currentImage, void *params);
 
     // Here you set the main application parameters
     void setWindowParameters() override;
@@ -48,5 +47,4 @@ class Game : public BaseProject {
   private:
     void populateCommandBuffer(VkCommandBuffer commandBuffer, int currentImage);
     float handleMovement();
-    void updateShadows(uint32_t currentImage);
 };

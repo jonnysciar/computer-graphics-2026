@@ -145,8 +145,8 @@ void fpsToggleHandler(HudElement *self, GameStatus &gs) {
 }
 
 void shadowsToggleHandler(HudElement *self, GameStatus &gs) {
-    gs.settings.shadows = !gs.settings.shadows;
-    self->currentFrame = gs.settings.shadows;
+    gs.settings.enableShadows = !gs.settings.enableShadows;
+    self->currentFrame = gs.settings.enableShadows;
     self->dirty = true;
 }
 

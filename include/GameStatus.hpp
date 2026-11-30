@@ -10,7 +10,7 @@ struct Settings {
         BLINN_PHONG = 1,
         COOK_TORRANCE = 2,
     };
-    bool shadows = false;
+    bool enableShadows = false;
     Shading shading = BASIC;
     int dynamicLight = false;
     bool showFps = false;

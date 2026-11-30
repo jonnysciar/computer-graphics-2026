@@ -19,8 +19,7 @@ class SceneLoader {
     std::map<std::string, DescriptorSetLayout> dslMap;
     std::map<std::string, VertexDescriptor> vdMap;
     std::map<std::string, std::vector<Pipeline>> pMap;
-    std::map<std::string, ShadowMapper> smMap;
-    ShadowMapper bakeSM;
+    ShadowMapper shadowMapper;
 
     Scene scene;
 
@@ -37,9 +36,9 @@ class SceneLoader {
     // world matrix of each instance at the last check, to detect the objects that moved
     std::vector<glm::mat4> lastWm;
 
-    StaticLightBaker slb;
+    StaticLightMapper staticLightMapper;
 
-    std::unordered_map<const Instance *, StaticLightBaker::LightmapInfo> lmInfo;
+    std::unordered_map<const Instance *, StaticLightMapper::LightmapInfo> lmInfo;
 
     float rebakeCooldown = 0.0f;
 
@@ -49,10 +48,6 @@ class SceneLoader {
     void generateVertexDescriptors(nlohmann::json &jsonFile);
     void generateDescriptorSetLayout(nlohmann::json &technique, int numTextures);
     void generatePipelines(nlohmann::json &jsonFile, VkDevice dev, VkPhysicalDevice physicalDev);
-
-    void computeRoomBounds();
-    void updatePlayerRoom(GameStatus &gameStatus) const;
-    std::vector<int> roomsOf(const Instance &instance) const;
 
     void generalUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
     void emissiveUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
@@ -67,16 +62,8 @@ class SceneLoader {
 
     void populateCommandBuffer(VkCommandBuffer commandBuffer, int currentImage);
 
-    void populateShadowCommandBuffer(VkCommandBuffer commandBuffer, int currentImage);
-
     void updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController,
                              float deltaT);
-
-    // True if an object moved since the last call
-    bool geometryChanged();
-
-    // Chooses the shadow casters of each torch and writes the uniforms of the shadow pass
-    void prepareShadowPass(int currentImage, GameStatus &gameStatus);
 
     const std::vector<Instance *> &getInstances();
 
@@ -90,11 +77,11 @@ class SceneLoader {
 
     void setLights(GameStatus &gs);
 
-    void bakeMap(GameStatus &gs);
+    void computeStaticLightMap(GameStatus &gs);
 
     void buildLightmapLayout();
 
-    std::vector<Instance *> collectBakeInstances();
+    std::vector<Instance *> collectGeneralInstances();
 
     void rebakeIfRequested(GameStatus &gs, float dt);
 };

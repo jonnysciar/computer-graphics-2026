@@ -1,6 +1,5 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
-#extension GL_GOOGLE_include_directive : enable
 
 // ------------------------------------------------------------
 //  INPUT / OUTPUT
@@ -16,23 +15,17 @@ layout(location = 0) out vec4 outColor;
 // ------------------------------------------------------------
 //  UNIFORMS
 // ------------------------------------------------------------
-#define NUM_LIGHTS 19        // = ShadowMapperParams::lightCount (light i <-> shadow layers 6i..6i+5)
-
 layout(binding = 1, set = 0) uniform GlobalUniformBufferObject {
-    vec4 lightColor[NUM_LIGHTS]; // rgb = colour of light i
-    vec4 lightPos[NUM_LIGHTS]; // xyz = world position of light i
-    vec4 lightParams[NUM_LIGHTS]; // x = on/off, y = g, z = beta, w = NEW: squared influence radius (0 = unbounded), computed on the CPU
     vec4 playerPos;
-    vec4 settings; //x = enable shadows, y = shading technique, z = num of usable lights
+    vec4 settings; //x = shading technique
 } gubo;
 
 // ------------------------------------------------------------
 //  TEXTURE MAPS
 // ------------------------------------------------------------
 layout(binding = 2, set = 0) uniform sampler2D textureMap[5];
-layout(binding = 3, set = 0) uniform sampler2DArrayShadow shadowMaps;
-layout(binding = 4, set = 0) uniform sampler2D lightMap;
-layout(binding = 5, set = 0) uniform sampler2D lightDirMap;
+layout(binding = 3, set = 0) uniform sampler2D lightMap;
+layout(binding = 4, set = 0) uniform sampler2D lightDirMap;
 
 const float PI = 3.14159265359;
 
@@ -57,8 +50,6 @@ float pow5(float x) {
     float x2 = x * x;
     return x2 * x2 * x;
 }
-
-#include "shadow_common.glsl"
 
 // ------------------------------------------------------------
 //  BRDFs. Everything that does not depend on L is precomputed once per fragment
@@ -135,7 +126,7 @@ vec3 computeLight(vec3 albedo) {
 
     vec3 F0 = computeF0(albedo, metallic);
 
-    const int mode = int(gubo.settings.y);
+    const int mode = int(gubo.settings.x);
     BrdfConst brdf = precomputeBrdf(metallic, roughness, NdotV);
 
     // ---- baked data ----

@@ -1,8 +1,9 @@
 #pragma once
 
-#include "ShadowMapper.hpp"
 #include "modules/Starter.hpp"
 #include "modules/Scene.hpp"
+#include "ShadowMapper.hpp"
+#include <glm/fwd.hpp>
 
 class BaseProjectAccess : public BaseProject {
   private:
@@ -21,17 +22,14 @@ class BaseProjectAccess : public BaseProject {
 };
 
 struct StaticPointLight {
-    glm::vec3 position;
-    float beta;
-    glm::vec3 color;
-    float g;
+    glm::vec4 position;
+    glm::vec4 color; // rgb: color, a: g params
 };
 
-class StaticLightBaker {
+class StaticLightMapper {
   public:
     struct BakeUniforms {
-        int32_t lightCount;
-        int32_t pad[3];
+        glm::vec4 params;
         StaticPointLight lights[128]; // 32-byte struct, alignas(16) from the vec3 is enough
     };
 
@@ -59,11 +57,12 @@ class StaticLightBaker {
     BakeUniforms lightData{};
 
   public:
-    void setLights(const std::vector<StaticPointLight> &lights) {
-        lightData.lightCount = static_cast<int32_t>(std::min<size_t>(lights.size(), 128));
-        for (int i = 0; i < lightData.lightCount; ++i) {
+    void updateBakeUniform(const std::vector<StaticPointLight> &lights, bool enableShadows) {
+        lightData.params.x = static_cast<int32_t>(std::min<size_t>(lights.size(), 128));
+        for (int i = 0; i < lightData.params.x; ++i) {
             lightData.lights[i] = lights[i];
         }
+        lightData.params.y = enableShadows ? 1.0f : 0.0f;
     }
 
     // Call during setup (before pipelinesAndDescriptorSetsInit / descriptor pool creation)

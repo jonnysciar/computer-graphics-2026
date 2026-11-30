@@ -64,8 +64,8 @@ void GameStatus::onEvent(Key key) {
         }
         break;
     case GLFW_KEY_1:
-        settings.shadows = !settings.shadows;
-        std::cout << "Shadows are " << (settings.shadows ? "enabled" : "disabled") << std::endl;
+        settings.enableShadows = !settings.enableShadows;
+        std::cout << "Shadows are " << (settings.enableShadows ? "enabled" : "disabled") << std::endl;
         break;
     case GLFW_KEY_2:
         settings.shading = static_cast<Settings::Shading>((settings.shading + 1) % 3);
@@ -79,7 +79,7 @@ void GameStatus::onEvent(Key key) {
         settings.showFps = !settings.showFps;
         std::cout << "Show FPS is " << (settings.showFps ? "enabled" : "disabled") << std::endl;
         break;
-    case GLFW_KEY_R:
+    case GLFW_KEY_E:
         rebakePending = true;
         break;
     default:

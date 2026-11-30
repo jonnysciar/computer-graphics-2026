@@ -232,7 +232,7 @@ void HudManager::buildUI(GameStatus &gs) {
         };
 
         elements["z_toggle_fps"].currentFrame = gs.settings.showFps;
-        elements["z_toggle_shadows"].currentFrame = gs.settings.shadows;
+        elements["z_toggle_shadows"].currentFrame = gs.settings.enableShadows;
         elements["z_toggle_dyn_l"].currentFrame = gs.settings.dynamicLight;
         elements["z_toggle_shading"].currentFrame = gs.settings.shading;
 

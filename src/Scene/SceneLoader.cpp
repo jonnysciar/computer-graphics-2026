@@ -10,9 +10,7 @@
 #include <glm/gtx/string_cast.hpp>
 
 #include <algorithm>
-#include <array>
 #include <cstdlib>
-#include <glm/fwd.hpp>
 #include <glm/geometric.hpp>
 #include <iostream>
 #include <iterator>
@@ -24,14 +22,13 @@
 std::vector<PipelineAndTexturesDefs>
 SceneLoader::generateTextureDef(std::string_view tech_name, std::vector<Pipeline> &pipelines, int numTextures) {
     std::vector<TextureDefs> textDefs;
-    textDefs.reserve(numTextures + 3);
+    textDefs.reserve(numTextures + 2);
 
     for (int i = 0; i < numTextures; i++) {
         textDefs.emplace_back(true, i, VkDescriptorImageInfo{});
     }
 
     if (tech_name == "General") {
-        textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
         textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
         textDefs.emplace_back(false, 0, VkDescriptorImageInfo{});
     }
@@ -79,8 +76,7 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(GlobalUniformBufferObject), 1},
              {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures},
              {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 5, 1},
-             {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 6, 1},
-             {5, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 7, 1}});
+             {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 6, 1}});
 
     } else if (tech_name == "Emissive") {
         dsl.init(
@@ -143,12 +139,6 @@ void SceneLoader::generatePipelines(nlohmann::json &jsonFile, VkDevice dev, VkPh
         TechniqueRef pr{};
         pr.init(tech_name.c_str(), generateTextureDef(tech_name, pMap.at(tech_name), numTextures), numTextures, &vd);
         prs.push_back(pr);
-
-        if (technique.contains("shadow")) {
-            auto &shadow = technique.at("shadow");
-            smMap[tech_name].init(this->bp, &vd, dev, physicalDev,
-                                  {.vertShader = shadow.at("vertex"), .fragShader = shadow.at("fragment")});
-        }
     }
 }
 
@@ -156,39 +146,8 @@ void SceneLoader::generalUpdateUB(int currentImage, GameStatus &gameStatus, Came
     UniformBufferObject ubo{};
     GlobalUniformBufferObject gubo{};
 
-    updatePlayerRoom(gameStatus);
-
-    // dynamic light: only the torches of the player's room and of the rooms seen through open doors
-    const std::vector<int> rooms = gameStatus.litRooms();
-    auto isLit = [&](const Torch &t) {
-        return gameStatus.playerRoom == 0 || std::ranges::find(rooms, t.room) != rooms.end();
-    };
-
-    std::vector<Torch *> validTs;
-    for (auto &t : gameStatus.torches) {
-        if (!gameStatus.settings.dynamicLight || (t.on && isLit(t))) {
-            validTs.push_back(&t);
-        }
-    }
-
-    if (gameStatus.settings.dynamicLight) {
-        std::ranges::sort(validTs, [&gameStatus](auto *lhs, auto *rhs) -> bool {
-            return glm::distance(gameStatus.player.pos, lhs->pos) < glm::distance(gameStatus.player.pos, rhs->pos);
-        });
-    }
-
     gubo.playerPos = glm::vec4(gameStatus.player.pos, 1.0f);
-    gubo.settings.z = NUM_LIGHTS > validTs.size() ? validTs.size() : NUM_LIGHTS;
-
-    for (int i = 0; i < gubo.settings.z; i++) {
-        gubo.lightColor[i] = glm::vec4(validTs[i]->color, 1.0f);
-        gubo.lightPos[i] = glm::vec4(validTs[i]->pos, 1.0f);
-        gubo.lightParams[i] = glm::vec4(validTs[i]->on ? 1.0f : 0.0f, validTs[i]->g, validTs[i]->radius(),
-                                        static_cast<float>(validTs[i] - gameStatus.torches.data()));
-    }
-
-    gubo.settings.x = gameStatus.settings.shadows ? 1.0f : 0.0f;
-    gubo.settings.y = gameStatus.settings.shading;
+    gubo.settings.x = gameStatus.settings.shading;
 
     // Each instance is drawn with its own world matrix (from scene.json), the same one used by its collider
     for (auto *instance : techInstMap["General"]) {
@@ -202,43 +161,6 @@ void SceneLoader::generalUpdateUB(int currentImage, GameStatus &gameStatus, Came
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
         instance->DS[0][0]->map(currentImage, &gubo, 1);
-    }
-}
-
-void SceneLoader::prepareShadowPass(int currentImage, GameStatus &gameStatus) {
-    // a torch only draws the objects of its own room and of the rooms next to it
-    std::vector<std::vector<int>> torchRooms;
-    for (const auto &t : gameStatus.torches) {
-        torchRooms.push_back(gameStatus.roomsAround(t.room, 1, false));
-    }
-
-    std::map<const Instance *, std::vector<int>> instanceRooms;
-    for (const auto *inst : instances) {
-        instanceRooms[inst] = roomsOf(*inst);
-    }
-
-    auto isCaster = [&](uint32_t light, const Instance &inst) {
-        const std::string &id = *inst.id;
-        // walls, roofs, doors and floor always block the light, or it would leak into the far rooms
-        if (id.starts_with("Wall_") || id.starts_with("Roof_") || id.starts_with("door_") || id == "floor")
-            return true;
-        if (light >= torchRooms.size() || gameStatus.torches[light].room == 0)
-            return true;
-
-        return std::ranges::any_of(instanceRooms[&inst], [&](int room) {
-            return std::ranges::find(torchRooms[light], room) != torchRooms[light].end();
-        });
-    };
-
-    for (auto &sm : smMap | std::views::values) {
-        sm.selectCasters(isCaster);
-
-        // light k of the shadow maps is always torch k, whatever GUBO slot it takes
-        std::vector<glm::vec4> lightPos(sm.getLightCount(), glm::vec4(0.0f, -1000.0f, 0.0f, 1.0f));
-        for (std::size_t k = 0; k < lightPos.size() && k < gameStatus.torches.size(); k++) {
-            lightPos[k] = glm::vec4(gameStatus.torches[k].pos, 1.0f);
-        }
-        sm.updateUniformBuffer(currentImage, lightPos);
     }
 }
 
@@ -309,19 +231,15 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
     }
 
     buildLightmapLayout();
-    slb.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv", "shaders/lightmap_bake.frag.spv",
-                      2048, 2048);
+    staticLightMapper.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv",
+                                    "shaders/lightmap_bake.frag.spv", 2048, 2048);
 
     ShadowMapperParams bp2;
     bp2.resolution = 512;
-    bakeSM.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
-    bakeSM.attachScene(&scene, [](const Instance &in) {
-        return !in.id->starts_with("flame") && !in.id->starts_with("door"); // static casters only; adapt the ids
+    shadowMapper.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
+    shadowMapper.attachScene(&scene, [](const Instance &in) {
+        return !in.id->starts_with("flame"); // static casters only; adapt the ids
     });
-
-    for (auto &sm : smMap | std::views::values) {
-        sm.attachScene(&scene, [](const Instance &inst) -> bool { return !inst.id->starts_with("flame"); });
-    }
 
     collisionDetector = std::make_unique<CollisionDetector>();
     for (int ti = 0; ti < scene.TechniqueInstanceCount; ti++) {
@@ -335,76 +253,9 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         }
     }
 
-    computeRoomBounds();
     std::ranges::transform(instances, std::back_inserter(lastWm), [](const Instance *inst) { return inst->Wm; });
 
     rp.init(this->bp);
-}
-
-bool SceneLoader::geometryChanged() {
-    bool changed = false;
-    for (std::size_t i = 0; i < instances.size(); i++) {
-        if (instances[i]->Wm != lastWm[i]) {
-            lastWm[i] = instances[i]->Wm;
-            changed = true;
-        }
-    }
-    return changed;
-}
-
-std::vector<int> SceneLoader::roomsOf(const Instance &instance) const {
-    const glm::vec3 p = instance.Wm[3];
-    const AABBextents box = instance.C ? instance.C->getExtents() : AABBextents{p.x, p.x, p.y, p.y, p.z, p.z};
-    constexpr float margin = 0.5f; // objects on a shared wall (doors) belong to both rooms
-
-    std::vector<int> rooms;
-    for (const auto &[room, b] : roomBounds) {
-        if (box.xMin <= b.xMax + margin && box.xMax >= b.xMin - margin && box.yMin <= b.yMax + margin &&
-            box.yMax >= b.yMin - margin && box.zMin <= b.zMax + margin && box.zMax >= b.zMin - margin) {
-            rooms.push_back(room);
-        }
-    }
-    return rooms;
-}
-
-void SceneLoader::computeRoomBounds() {
-    for (auto *inst : instances) {
-        const std::string &id = *inst->id;
-        if (!inst->C || !(id.starts_with("Wall_") || id.starts_with("Roof_")))
-            continue;
-
-        const int room = std::atoi(id.c_str() + 5); // "Wall_<room>_..." / "Roof_<room>"
-        const AABBextents e = inst->C->getExtents();
-        auto [it, isNew] = roomBounds.try_emplace(room, e);
-        if (isNew)
-            continue;
-
-        auto &b = it->second;
-        b.xMin = std::min(b.xMin, e.xMin);
-        b.xMax = std::max(b.xMax, e.xMax);
-        b.yMin = std::min(b.yMin, e.yMin);
-        b.yMax = std::max(b.yMax, e.yMax);
-        b.zMin = std::min(b.zMin, e.zMin);
-        b.zMax = std::max(b.zMax, e.zMax);
-    }
-}
-
-void SceneLoader::updatePlayerRoom(GameStatus &gameStatus) const {
-    const glm::vec3 &p = gameStatus.player.pos;
-    auto inside = [&p](const AABBextents &b) {
-        return p.x >= b.xMin && p.x <= b.xMax && p.z >= b.zMin && p.z <= b.zMax;
-    };
-
-    // rooms overlap at the shared walls: keep the current one while the player is still in it
-    if (auto it = roomBounds.find(gameStatus.playerRoom); it != roomBounds.end() && inside(it->second))
-        return;
-
-    for (const auto &[room, bounds] : roomBounds) {
-        if (inside(bounds)) {
-            gameStatus.playerRoom = room;
-            return;
-        }
-    }
 }
 
 void SceneLoader::onResize(int newW, int newH) {
@@ -422,25 +273,13 @@ void SceneLoader::pipelinesAndDescriptorSetsInit() {
         }
     }
 
-    bakeSM.pipelinesAndDescriptorSetsInit();
-    slb.pipelinesAndDescriptorSetsInit(bakeSM.getViewAndSampler());
+    shadowMapper.pipelinesAndDescriptorSetsInit();
+    staticLightMapper.pipelinesAndDescriptorSetsInit(shadowMapper.getViewAndSampler());
 
-    scene.TechniqueIds["General"]->PT[0].texDefs[0][6].info = slb.getLightmapDescriptorInfo();
-    scene.TechniqueIds["General"]->PT[0].texDefs[0][7].info = slb.getLightDirDescriptorInfo();
-
-    // Not fully functional in case of different DSL
-    for (auto &[tech_name, sm] : smMap) {
-        sm.pipelinesAndDescriptorSetsInit();
-        scene.TechniqueIds[tech_name]->PT[0].texDefs[0][5].info = sm.getViewAndSampler();
-    }
+    scene.TechniqueIds["General"]->PT[0].texDefs[0][5].info = staticLightMapper.getLightmapDescriptorInfo();
+    scene.TechniqueIds["General"]->PT[0].texDefs[0][6].info = staticLightMapper.getLightDirDescriptorInfo();
 
     scene.pipelinesAndDescriptorSetsInit();
-}
-
-void SceneLoader::populateShadowCommandBuffer(VkCommandBuffer commandBuffer, int currentImage) {
-    for (auto &sm : smMap | std::views::values) {
-        sm.populateCommandBuffer(commandBuffer, currentImage);
-    }
 }
 
 void SceneLoader::populateCommandBuffer(VkCommandBuffer commandBuffer, int currentImage) {
@@ -479,12 +318,8 @@ void SceneLoader::cleanUp() {
         }
     }
 
-    bakeSM.localCleanup();
-    slb.localCleanup();
-
-    for (auto &sm : smMap | std::views::values) {
-        sm.localCleanup();
-    }
+    shadowMapper.localCleanup();
+    staticLightMapper.localCleanup();
 
     scene.localCleanup();
     rp.destroy();
@@ -497,12 +332,8 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
         }
     }
 
-    slb.pipelinesAndDescriptorSetsCleanup();
-
-    bakeSM.pipelinesAndDescriptorSetsCleanup();
-    for (auto &sm : smMap | std::views::values) {
-        sm.pipelinesAndDescriptorSetsCleanup();
-    }
+    staticLightMapper.pipelinesAndDescriptorSetsCleanup();
+    shadowMapper.pipelinesAndDescriptorSetsCleanup();
 
     scene.pipelinesAndDescriptorSetsCleanup();
     rp.cleanup();
@@ -511,29 +342,29 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
 void SceneLoader::setLights(GameStatus &gs) {
     auto lights = gs.torches | std::views::filter([](const Torch &t) { return t.on; }) |
                   std::views::transform([](const Torch &t) {
-                      return StaticPointLight{.position = t.pos, .beta = t.BETA, .color = t.color, .g = t.g};
+                      return StaticPointLight{.position = {t.pos, 0.0f}, .color = {t.color, t.g}};
                   });
 
-    slb.setLights({lights.begin(), lights.end()});
+    staticLightMapper.updateBakeUniform({lights.begin(), lights.end()}, gs.settings.enableShadows);
 }
 
-void SceneLoader::bakeMap(GameStatus &gs) {
-    auto instances = collectBakeInstances();
+void SceneLoader::computeStaticLightMap(GameStatus &gs) {
+    auto instances = collectGeneralInstances();
     std::vector<glm::vec4> lightPos;
     lightPos.resize(gs.torches.size());
     for (std::size_t k = 0; k < lightPos.size() && k < gs.torches.size(); k++) {
         lightPos[k] = glm::vec4(gs.torches[k].pos, 1.0f);
     }
-    slb.bake(scene, instances, lmInfo, bakeSM, lightPos);
+    staticLightMapper.bake(scene, instances, lmInfo, shadowMapper, lightPos);
 }
 
 void SceneLoader::buildLightmapLayout() {
-    std::vector<Instance *> bakeList = collectBakeInstances();
-    const int g = static_cast<int>(std::ceil(std::sqrt(static_cast<float>(bakeList.size()))));
+    std::vector<Instance *> generalInstances = collectGeneralInstances();
+    const int g = static_cast<int>(std::ceil(std::sqrt(static_cast<float>(generalInstances.size()))));
     const float cell = 1.0f / g;
 
-    for (size_t k = 0; k < bakeList.size(); ++k) {
-        Instance *inst = bakeList[k];
+    for (size_t k = 0; k < generalInstances.size(); ++k) {
+        Instance *inst = generalInstances[k];
         auto *m = scene.M[inst->Mid];
 
         const size_t stride = m->getVD()->Bindings[0].stride; // == sizeof(Vertex)
@@ -551,29 +382,28 @@ void SceneLoader::buildLightmapLayout() {
     }
 }
 
-std::vector<Instance *> SceneLoader::collectBakeInstances() {
-    std::vector<Instance *> instances;
+std::vector<Instance *> SceneLoader::collectGeneralInstances() {
+    std::vector<Instance *> generalInstances;
 
     for (int k = 0; k < scene.TechniqueInstanceCount; k++) {
         const TechniqueInstances &ti = scene.TI[k];
         std::string techName = (ti.T && ti.T->id) ? *ti.T->id : "";
 
-        // Example filter: skip non-General or dynamic techniques if needed
         if (techName != "General")
             continue;
 
-        instances.reserve(ti.InstanceCount);
+        generalInstances.reserve(ti.InstanceCount);
         for (int j = 0; j < ti.InstanceCount; j++) {
             Instance &inst = ti.I[j];
             std::string instId = inst.id ? *inst.id : "";
 
             if (inst.Mid >= 0 && inst.Mid < scene.ModelCount && scene.M[inst.Mid] != nullptr) {
-                instances.push_back(&inst);
+                generalInstances.push_back(&inst);
             }
         }
     }
 
-    return instances;
+    return generalInstances;
 }
 
 void SceneLoader::rebakeIfRequested(GameStatus &gs, float dt) {
@@ -582,7 +412,7 @@ void SceneLoader::rebakeIfRequested(GameStatus &gs, float dt) {
         return;
 
     gs.rebakePending = false;
-    rebakeCooldown = 0.5f; // coalesce bursts of requests
-    setLights(gs);         // refresh positions/colors/on-off of the static lights
-    bakeMap(gs);           // same function as the first bake
+    rebakeCooldown = 0.5f;     // coalesce bursts of requests
+    setLights(gs);             // refresh positions/colors/on-off of the static lights
+    computeStaticLightMap(gs); // same function as the first bake
 }
