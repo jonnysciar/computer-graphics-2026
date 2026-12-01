@@ -1,6 +1,6 @@
 {
 	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.2.40",
+		"generator":"Khronos glTF Blender I/O v5.1.19",
 		"version":"2.0"
 	},
 	"scene":0,
@@ -15,25 +15,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Door.008",
-			"scale":[
-				0.10000000149011612,
-				3,
-				2
-			]
-		}
-	],
-	"materials":[
-		{
-			"doubleSided":true,
-			"name":"Material.001",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
-				},
-				"metallicFactor":0,
-				"roughnessFactor":0.5
-			}
+			"name":"Door"
 		}
 	],
 	"meshes":[
@@ -47,23 +29,9 @@
 						"TEXCOORD_0":2,
 						"TANGENT":3
 					},
-					"indices":4,
-					"material":0
+					"indices":4
 				}
 			]
-		}
-	],
-	"textures":[
-		{
-			"sampler":0,
-			"source":0
-		}
-	],
-	"images":[
-		{
-			"mimeType":"image/png",
-			"name":"Wood_Door_albedo",
-			"uri":"Wood_Door_albedo.png"
 		}
 	],
 	"accessors":[
@@ -72,14 +40,14 @@
 			"componentType":5126,
 			"count":24,
 			"max":[
-				1,
-				2,
-				0.05000000074505806
+				0.10000000149011612,
+				6,
+				0.10000000149011612
 			],
 			"min":[
-				-1,
+				-0.10000000149011612,
 				0,
-				-1.9500000476837158
+				-3.9000000953674316
 			],
 			"type":"VEC3"
 		},
@@ -140,16 +108,10 @@
 			"target":34963
 		}
 	],
-	"samplers":[
-		{
-			"magFilter":9729,
-			"minFilter":9987
-		}
-	],
 	"buffers":[
 		{
 			"byteLength":1224,
-			"uri":"door.bin"
+			"uri":"Door.bin"
 		}
 	]
 }
