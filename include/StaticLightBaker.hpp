@@ -148,13 +148,15 @@ class StaticLightMapper {
     }
 
     void record(VkCommandBuffer cmd, int img, Scene &scene, const std::vector<Instance *> &instances,
-                const std::unordered_map<const Instance *, LightmapInfo> &lmInfo, ShadowMapper &sm,
+                const std::unordered_map<const Instance *, LightmapInfo> &lmInfo, ShadowMapper &sm, bool renderShadows,
                 const std::vector<glm::vec4> &lightPos) {
         // Per-image UBOs: this image's previous use has already finished (drawFrame waits its fence)
         ds.map(img, &lightData, 0);
-        sm.updateUniformBuffer(img, lightPos);
+        if (renderShadows) {
+            sm.updateUniformBuffer(img, lightPos);
+            sm.populateCommandBuffer(cmd, img);
+        }
 
-        sm.populateCommandBuffer(cmd, img);
         rp.begin(cmd, 0); // the baker's render pass has a single framebuffer
         p.bind(cmd);
         for (Instance *inst : instances) {

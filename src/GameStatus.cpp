@@ -73,6 +73,9 @@ void GameStatus::onEvent(Key key) {
         toggleFPS();
         std::cout << "Show FPS is " << (settings.fps ? "enabled" : "disabled") << std::endl;
         break;
+    case GLFW_KEY_R:
+        lightMapPending = true;
+        break;
     default:
         break;
     }
@@ -85,6 +88,7 @@ const Door &GameStatus::getDoor(const std::string &id) { return doors.at(id); }
 void GameStatus::toggleDoor(const std::string &id, Instance &instance) {
     doors.at(id).toggleOpenClose(instance);
     this->lightMapPending = true;
+    this->shadowMapPending = true;
 }
 
 void GameStatus::setLockDoor(const std::string &id, bool isLocked) { doors.at(id).setIsLocked(isLocked); }

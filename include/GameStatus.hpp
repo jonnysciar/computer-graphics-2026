@@ -61,6 +61,7 @@ class GameStatus : public Listener<Key> {
 
     bool lightMapPending = true;
     bool lightMapRunning = false;
+    bool shadowMapPending = true;
 
   private:
     Player player{};

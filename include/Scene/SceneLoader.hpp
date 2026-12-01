@@ -33,6 +33,7 @@ class SceneLoader {
     ShadowMapper shadowMapper;
     std::unordered_map<const Instance *, StaticLightMapper::LightmapInfo> lmInfo;
     std::vector<glm::vec4> lightPos;
+    bool renderShadows;
 
     static std::vector<PipelineAndTexturesDefs> generateTextureDef(std::string_view tech_name,
                                                                    std::vector<Pipeline> &pipelines, int numTextures);

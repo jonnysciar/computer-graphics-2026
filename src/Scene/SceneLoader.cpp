@@ -197,7 +197,7 @@ void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraC
 void SceneLoader::staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p) {
     auto *self = static_cast<SceneLoader *>(p);
     self->staticLightMapper.record(cb, img, self->scene, self->collectGeneralInstances(), self->lmInfo,
-                                   self->shadowMapper, self->lightPos);
+                                   self->shadowMapper, self->renderShadows, self->lightPos);
 }
 
 void SceneLoader::staticLightMapSubmitPlaceholder(VkCommandBuffer, int, void *) {}
@@ -370,9 +370,11 @@ void SceneLoader::updateStaticLightMap(GameStatus &gs) {
     }
 
     gs.lightMapPending = false;
+    this->renderShadows = gs.shadowMapPending;
     setLights(gs);
     bp->submitCommandBuffer("bake", 0, staticLightMapSubmitAccess, this);
     gs.lightMapRunning = true;
+    gs.shadowMapPending = false;
 }
 
 void SceneLoader::buildLightmapLayout() {
