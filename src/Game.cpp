@@ -32,6 +32,7 @@ void Game::localInit() {
     hudManager = std::make_unique<HudManager>(this, windowWidth, windowHeight);
 
     gameStatus.loadLights("assets/models/lights.json");
+    gameStatus.loadDoors("assets/models/doors.json");
     sceneLoader->setLights(gameStatus);
 
     sceneHandlers.push_back(std::make_unique<Room1Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
@@ -42,7 +43,7 @@ void Game::localInit() {
     sceneHandlers.push_back(std::make_unique<Room7Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
 
     inputManager = std::make_unique<InputManager>(window, windowWidth, windowHeight);
-    inputManager->Listenable<Key>::addListener(gameStatus.player.getPtr());
+    inputManager->Listenable<Key>::addListener(gameStatus.getPlayer().getPtr());
     inputManager->Listenable<Key>::addListener(gameStatus.getPtr());
     std::ranges::for_each(sceneHandlers, [&](auto &handler) {
         inputManager->Listenable<GameStatus &, Key>::addListener(handler->Listener<GameStatus &, Key>::getPtr());
@@ -101,14 +102,15 @@ float Game::handleMovement() {
     auto m = glm::vec3(0.0f);
     auto r = glm::vec3(0.0f);
     bool fire = false;
+    auto &player = gameStatus.getPlayer();
     getSixAxis(deltaT, m, r, fire);
 
-    if (gameStatus.state == GameStatus::State::GAME) {
-        glm::vec3 newPos = cameraController.computePos(gameStatus.player.pos, m, r, deltaT);
-        gameStatus.player.pos = sceneLoader->getCollisionDetector()->resolveCollision(gameStatus.player, newPos);
-        gameStatus.player.updateColliders();
+    if (gameStatus.getState() == GameStatus::State::GAME) {
+        glm::vec3 newPos = cameraController.computePos(player.pos, m, r, deltaT);
+        player.pos = sceneLoader->getCollisionDetector()->resolveCollision(player, newPos);
+        player.updateColliders();
     }
-    cameraController.updateViewPrjMat(gameStatus.player.pos);
+    cameraController.updateViewPrjMat(player.pos);
 
     return deltaT;
 }

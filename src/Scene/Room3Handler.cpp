@@ -5,26 +5,18 @@
 #include <modules/Scene.hpp>
 
 Room3Handler::Room3Handler(SceneLoader *sceneLoader, HudManager *hudManager) : SceneHandler(sceneLoader, hudManager) {
-    interMap = {{"key_2", Interactable{.instance = nullptr,
-                                       .callback =
-                                           [](Interactable &i, GameStatus &gs) {
-                                               HandlerHelper::hideInstance(i.instance);
-                                               gs.player.pickUp(*i.instance->id);
-                                           }}},
-                {"door_2_3", Interactable{.instance = nullptr, .callback = [this](Interactable &i, GameStatus &gs) {
-                                              if (gs.door_2_3.getIsLocked() && !gs.player.hasItem("key_1")) {
-                                                  this->hudManager->setPrompt("The door is locked");
-                                              }
-                                              if (!gs.door_2_3.getIsLocked()) {
-                                                  if (gs.door_2_3.getIsOpen()) {
-                                                      gs.door_2_3.rotateInstanceY(i.instance, -90.0f);
-                                                      gs.door_2_3.setIsOpen(false);
-                                                  } else {
-                                                      gs.door_2_3.rotateInstanceY(i.instance, +90.0f);
-                                                      gs.door_2_3.setIsOpen(true);
-                                                  }
-                                              }
-                                          }}}};
+    interMap = {
+        {"key_3", Interactable{.instance = nullptr,
+                               .callback =
+                                   [](Interactable &i, GameStatus &gs) {
+                                       HandlerHelper::hideInstance(i.instance);
+                                       gs.getPlayer().pickUp(*i.instance->id);
+                                       gs.setLockDoor("door_7_o", false);
+                                       return false;
+                                   }}},
+        {"door_2_3", Interactable{.instance = nullptr, .callback = [hudManager](Interactable &i, GameStatus &gs) {
+                                      return HandlerHelper::doorCallback(i.instance, gs, hudManager);
+                                  }}}};
     setupInteractionController();
 }
 
@@ -32,32 +24,12 @@ void Room3Handler::onInteractionReach(std::string_view id, GameStatus &gs) {
     if (!interMap.contains(id))
         return;
 
-    if (id == "door_2_3") {
-        hudManager->setPrompt("Press E to open/close");
-        if (gs.door_2_3.getIsLocked()) {
-            if (gs.player.hasItem("key_1")) {
-                gs.door_2_3.setIsLocked(false);
-            }
-        }
-    } else {
-        hudManager->setPrompt("Press E to pick up");
-    }
+    HandlerHelper::setPrompt(id, gs, hudManager);
 }
 
 void Room3Handler::offInteractionReach(std::string_view id, GameStatus &gs) {
     if (!interMap.contains(id))
         return;
 
-    hudManager->setPrompt("");
-}
-
-void Room3Handler::onEvent(GameStatus &gs, Key k) {
-    switch (k.glfw_key) {
-    case GLFW_KEY_E:
-        interactionController->interact(gs);
-        sceneLoader->refreshColliders();
-        break;
-    default:
-        break;
-    }
+    hudManager->removePrompt();
 }

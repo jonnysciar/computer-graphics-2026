@@ -58,6 +58,7 @@ class HudManager {
     void populateCommandBuffer(VkCommandBuffer cmdBuf, int currentImage);
     void updateUniformBuffer(int currentImage, GameStatus &gameStatus, float deltaT);
     void setPrompt(std::string_view text);
+    void removePrompt();
 
     void subscribeElements(Listenable<GameStatus &, MouseState> &listenable);
 

@@ -132,33 +132,27 @@ void HudElement::onEvent(GameStatus &gs, MouseState ms) {
 }
 
 namespace HudHelper {
-void playResumeButtonHandler(HudElement *self, GameStatus &gs) { gs.state = GameStatus::State::GAME; }
+void playResumeButtonHandler(HudElement *self, GameStatus &gs) { gs.setState(GameStatus::State::GAME); }
 
-void settingsButtonHandler(HudElement *self, GameStatus &gs) { gs.state = GameStatus::State::SETTINGS; }
+void settingsButtonHandler(HudElement *self, GameStatus &gs) { gs.setState(GameStatus::State::SETTINGS); }
 
 void exitButtonHandler(HudElement *self, GameStatus &gs) { std::exit(EXIT_SUCCESS); }
 
 void fpsToggleHandler(HudElement *self, GameStatus &gs) {
-    gs.settings.showFps = !gs.settings.showFps;
-    self->currentFrame = gs.settings.showFps;
+    gs.toggleFPS();
+    self->currentFrame = gs.isFPS();
     self->dirty = true;
 }
 
 void shadowsToggleHandler(HudElement *self, GameStatus &gs) {
-    gs.settings.enableShadows = !gs.settings.enableShadows;
-    self->currentFrame = gs.settings.enableShadows;
-    self->dirty = true;
-}
-
-void dynamicLightToggleHandler(HudElement *self, GameStatus &gs) {
-    gs.settings.dynamicLight = !gs.settings.dynamicLight;
-    self->currentFrame = gs.settings.dynamicLight;
+    gs.toggleShadows();
+    self->currentFrame = gs.isShadows();
     self->dirty = true;
 }
 
 void shadingToggleHandler(HudElement *self, GameStatus &gs) {
-    gs.settings.shading = static_cast<Settings::Shading>((gs.settings.shading + 1) % 3);
-    self->currentFrame = gs.settings.shading;
+    gs.toggleShading();
+    self->currentFrame = gs.getShading();
     self->dirty = true;
 }
 } // namespace HudHelper

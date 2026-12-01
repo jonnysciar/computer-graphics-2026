@@ -1,7 +1,10 @@
 #include "Scene/HandlerHelper.hpp"
+#include "GameStatus.hpp"
+#include "InteractionController.hpp"
 
 #include <modules/Starter.hpp>
 #include <modules/Scene.hpp>
+#include <string_view>
 
 namespace HandlerHelper {
 void hideInstance(Instance *instance) {
@@ -13,22 +16,42 @@ void sendInstanceToCoordinates(Instance *instance, float x, float y, float z) {
     instance->Wm = glm::scale(instance->Wm, glm::vec3(0.1f, 3.0f, 2.0f));
     instance->C->setWorldMatrix(instance->Wm);
 }
-bool isTorchPuzzleSatisfied(std::vector<Torch> torches) {
-    bool isPuzzleSatisfied = true;
-    for (Torch torch : torches) {
-        if (torch.id == "flame_2_1" && !torch.on) {
-            isPuzzleSatisfied = false;
+bool isTorchPuzzleSatisfied(const std::vector<Torch> &torches) {
+    for (const Torch &torch : torches) {
+        if ((torch.id == "flame_2_1" || torch.id == "flame_2_3") && !torch.on) {
+            return false;
         }
-        if (torch.id == "flame_2_2" && torch.on) {
-            isPuzzleSatisfied = false;
-        }
-        if (torch.id == "flame_2_3" && !torch.on) {
-            isPuzzleSatisfied = false;
-        }
-        if (torch.id == "flame_2_4" && torch.on) {
-            isPuzzleSatisfied = false;
+        if ((torch.id == "flame_2_2" || torch.id == "flame_2_4") && torch.on) {
+            return false;
         }
     }
-    return isPuzzleSatisfied;
+    return true;
+}
+
+bool doorCallback(Instance *instance, GameStatus &gs, HudManager *hudManager) {
+    if (gs.getDoor(*instance->id).getIsLocked()) {
+        hudManager->setPrompt("The door is locked");
+        return false;
+    }
+
+    gs.toggleDoor(*instance->id, *instance);
+    return true;
+}
+
+void setPrompt(std::string_view id, GameStatus &gs, HudManager *hudManager) {
+    static std::string text;
+
+    text = "Press E to pick up";
+    if (id.starts_with("door")) {
+        bool open = gs.getDoor(id.data()).getIsOpen();
+        text = std::string{"Press E to "} + (open ? "close" : "open");
+    }
+
+    if (id.starts_with("flame")) {
+        bool on = gs.getTorch(id).on;
+        text = std::string{"Press E to "} + (on ? "extinguish" : "light");
+    }
+
+    hudManager->setPrompt(text);
 }
 } // namespace HandlerHelper

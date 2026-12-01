@@ -10,6 +10,4 @@ class Room6Handler : public SceneHandler {
     void onInteractionReach(std::string_view id, GameStatus &gs) override;
 
     void offInteractionReach(std::string_view id, GameStatus &gs) override;
-
-    void onEvent(GameStatus &gs, Key k) override;
 };

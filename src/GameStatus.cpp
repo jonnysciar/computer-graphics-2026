@@ -1,8 +1,13 @@
 #include "GameStatus.hpp"
+#include "Door.hpp"
+#include "modules/Scene.hpp"
+#include <algorithm>
+#include <iostream>
+#include <string>
 #include <string_view>
 
-std::string_view Settings::shadingString() {
-    switch (this->shading) {
+std::string_view Settings::shadingString(Settings::Shading shade) {
+    switch (shade) {
     case BASIC:
         return "Basic";
     case BLINN_PHONG:
@@ -13,26 +18,6 @@ std::string_view Settings::shadingString() {
 
     return "none";
 }
-
-// rooms reachable from room through at most depth doors (only the open ones if onlyOpen)
-std::vector<int> GameStatus::roomsAround(int room, int depth, bool onlyOpen) {
-    std::vector<int> rooms{room};
-    std::size_t next = 0;
-    for (int d = 0; d < depth; d++) {
-        for (const std::size_t end = rooms.size(); next < end; next++) {
-            for (Door *door : {&door_1_2, &door_1_4, &door_1_5, &door_2_3, &door_5_6, &door_6_7, &door_7_o}) {
-                const int other = door->otherRoom(rooms[next]);
-                const bool passable = door->getIsOpen() || !onlyOpen;
-                if (passable && other != -1 && std::ranges::find(rooms, other) == rooms.end())
-                    rooms.push_back(other);
-            }
-        }
-    }
-    return rooms;
-}
-
-// rooms whose torches can light what the player sees: reachable through at most LIGHT_DOOR_DEPTH open doors
-std::vector<int> GameStatus::litRooms() { return roomsAround(playerRoom, LIGHT_DOOR_DEPTH, true); }
 
 void GameStatus::loadLights(std::string_view jsonFile) {
     std::ifstream ifs(jsonFile.data());
@@ -54,6 +39,19 @@ void GameStatus::loadLights(std::string_view jsonFile) {
     }
 }
 
+void GameStatus::loadDoors(std::string_view jsonFile) {
+    std::ifstream ifs(jsonFile.data());
+    nlohmann::json json = nlohmann::json::parse(ifs);
+
+    if (!json.contains("doors"))
+        return;
+
+    for (auto &d : json.at("doors")) {
+        doors[d.at("id").get<std::string>()] =
+            Door{d.at("isLocked").get<bool>(), d.at("isOpen").get<bool>(), d.at("openRotation").get<float>()};
+    }
+}
+
 void GameStatus::onEvent(Key key) {
     switch (key.glfw_key) {
     case GLFW_KEY_ESCAPE:
@@ -64,25 +62,67 @@ void GameStatus::onEvent(Key key) {
         }
         break;
     case GLFW_KEY_1:
-        settings.enableShadows = !settings.enableShadows;
-        std::cout << "Shadows are " << (settings.enableShadows ? "enabled" : "disabled") << std::endl;
+        toggleShadows();
+        std::cout << "Shadows are " << (settings.shadows ? "enabled" : "disabled") << std::endl;
         break;
     case GLFW_KEY_2:
-        settings.shading = static_cast<Settings::Shading>((settings.shading + 1) % 3);
+        toggleShading();
         std::cout << "Shading is " << settings.shading << std::endl;
         break;
     case GLFW_KEY_3:
-        settings.dynamicLight = !settings.dynamicLight;
-        std::cout << "Dynamic light is " << (settings.dynamicLight ? "enabled" : "disabled") << std::endl;
-        break;
-    case GLFW_KEY_4:
-        settings.showFps = !settings.showFps;
-        std::cout << "Show FPS is " << (settings.showFps ? "enabled" : "disabled") << std::endl;
-        break;
-    case GLFW_KEY_E:
-        lightMapPending = true;
+        toggleFPS();
+        std::cout << "Show FPS is " << (settings.fps ? "enabled" : "disabled") << std::endl;
         break;
     default:
         break;
     }
 }
+
+Player &GameStatus::getPlayer() { return player; }
+
+const Door &GameStatus::getDoor(const std::string &id) { return doors.at(id); }
+
+void GameStatus::toggleDoor(const std::string &id, Instance &instance) {
+    doors.at(id).toggleOpenClose(instance);
+    this->lightMapPending = true;
+}
+
+void GameStatus::setLockDoor(const std::string &id, bool isLocked) { doors.at(id).setIsLocked(isLocked); }
+
+const std::vector<Torch> &GameStatus::getTorches() { return torches; }
+
+void GameStatus::toggleLight(const std::string &id) {
+    auto it = std::ranges::find_if(torches, [&id](const Torch &t) { return t.id == id; });
+    if (it == torches.end())
+        return;
+
+    it->on = !it->on;
+    this->lightMapPending = true;
+}
+
+const Torch &GameStatus::getTorch(std::string_view id) {
+    auto it = std::ranges::find_if(torches, [id](const Torch &t) { return t.id == id; });
+    return *it;
+}
+
+GameStatus::State GameStatus::getState() const { return state; }
+
+void GameStatus::setState(GameStatus::State newState) { state = newState; }
+
+void GameStatus::toggleShadows() {
+    settings.shadows = !settings.shadows;
+    lightMapPending = true;
+}
+
+bool GameStatus::isShadows() const { return settings.shadows; }
+
+void GameStatus::toggleShading() {
+    settings.shading = static_cast<Settings::Shading>((settings.shading + 1) % 3);
+    lightMapPending = true;
+}
+
+Settings::Shading GameStatus::getShading() const { return settings.shading; }
+
+void GameStatus::toggleFPS() { settings.fps = !settings.fps; }
+
+bool GameStatus::isFPS() const { return settings.fps; }

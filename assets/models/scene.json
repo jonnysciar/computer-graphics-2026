@@ -2997,7 +2997,7 @@
           ]
         },
         {
-          "id": "key_2",
+          "id": "key_3",
           "solid": false,
           "model": "key",
           "translate": [57.0, 2.0, 0.0],
@@ -3011,7 +3011,7 @@
           ]
         },
         {
-          "id": "key_3",
+          "id": "key_2",
           "solid": false,
           "model": "key",
           "translate": [-25.0, 2.0, 0.0],

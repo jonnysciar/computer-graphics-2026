@@ -53,6 +53,16 @@ class SceneHandler : public Listener<GameStatus &, Key>, Listener<GameStatus &, 
         interactionController->checkInteractionReach(this, gs);
     }
 
-    void onEvent(GameStatus &gs, Key event) override {}
+    void onEvent(GameStatus &gs, Key event) override {
+        switch (event.glfw_key) {
+        case GLFW_KEY_E:
+            interactionController->interact(this, gs);
+            sceneLoader->refreshColliders();
+            break;
+        default:
+            break;
+        }
+    }
+
     void onEvent(GameStatus &gs, MouseState event) override {}
 };

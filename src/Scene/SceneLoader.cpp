@@ -7,14 +7,11 @@
 #include "modules/Scene.hpp"
 #include "uniform_buffers.hpp"
 
-#include <functional>
 #include <glm/gtx/string_cast.hpp>
 
-#include <algorithm>
 #include <cstdlib>
 #include <glm/geometric.hpp>
 #include <iostream>
-#include <iterator>
 #include <ranges>
 #include <unordered_set>
 #include <utility>
@@ -147,8 +144,8 @@ void SceneLoader::generalUpdateUB(int currentImage, GameStatus &gameStatus, Came
     UniformBufferObject ubo{};
     GlobalUniformBufferObject gubo{};
 
-    gubo.playerPos = glm::vec4(gameStatus.player.pos, 1.0f);
-    gubo.settings.x = gameStatus.settings.shading;
+    gubo.playerPos = glm::vec4(gameStatus.getPlayer().pos, 1.0f);
+    gubo.settings.x = gameStatus.getShading();
 
     // Each instance is drawn with its own world matrix (from scene.json), the same one used by its collider
     for (auto *instance : techInstMap["General"]) {
@@ -177,13 +174,10 @@ void SceneLoader::emissiveUpdateUB(int currentImage, GameStatus &gameStatus, Cam
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
 
-        auto t_it =
-            std::ranges::find_if(gameStatus.torches, [instance](const auto &t) { return *instance->id == t.id; });
+        const auto &t = gameStatus.getTorch(*instance->id);
 
-        if (t_it != gameStatus.torches.end()) {
-            lubo.lightColor = glm::vec4(t_it->color, t_it->on ? 1.0f : 0.0f);
-            instance->DS[0][0]->map(currentImage, &lubo, 1);
-        }
+        lubo.lightColor = glm::vec4(t.color, t.on ? 1.0f : 0.0f);
+        instance->DS[0][0]->map(currentImage, &lubo, 1);
     }
 }
 
@@ -191,7 +185,8 @@ void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraC
     UniformBufferObject ubo{};
 
     for (auto *instance : techInstMap["Arms"]) {
-        ubo.mMat = cameraController.computeAttachedModelMat(gameStatus.player.pos, gameStatus.player.armsOffset);
+        ubo.mMat =
+            cameraController.computeAttachedModelMat(gameStatus.getPlayer().pos, gameStatus.getPlayer().armsOffset);
         ubo.mvpMat = cameraController.viewPrjMat * ubo.mMat;
         ubo.nMat = glm::inverse(glm::transpose(ubo.mMat));
 
@@ -347,12 +342,12 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
 }
 
 void SceneLoader::setLights(GameStatus &gs) {
-    auto lights = gs.torches | std::views::filter([](const Torch &t) { return t.on; }) |
+    auto lights = gs.getTorches() | std::views::filter([](const Torch &t) { return t.on; }) |
                   std::views::transform([](const Torch &t) {
                       return StaticPointLight{.position = {t.pos, 0.0f}, .color = {t.color, t.g}};
                   });
 
-    staticLightMapper.updateBakeUniform({lights.begin(), lights.end()}, gs.settings.enableShadows);
+    staticLightMapper.updateBakeUniform({lights.begin(), lights.end()}, gs.isShadows());
 }
 
 void SceneLoader::updateStaticLightMap(GameStatus &gs) {
@@ -368,9 +363,10 @@ void SceneLoader::updateStaticLightMap(GameStatus &gs) {
     }
 
     auto instances = collectGeneralInstances();
-    this->lightPos.resize(gs.torches.size());
-    for (std::size_t k = 0; k < this->lightPos.size() && k < gs.torches.size(); k++) {
-        this->lightPos[k] = glm::vec4(gs.torches[k].pos, 1.0f);
+    const auto &torches = gs.getTorches();
+    this->lightPos.resize(torches.size());
+    for (std::size_t k = 0; k < this->lightPos.size() && k < torches.size(); k++) {
+        this->lightPos[k] = glm::vec4(torches[k].pos, 1.0f);
     }
 
     gs.lightMapPending = false;
@@ -398,7 +394,7 @@ void SceneLoader::buildLightmapLayout() {
             mx = glm::max(mx, v->pos);
         }
 
-        lmInfo[inst] = {glm::vec4((k % g) * cell, (k / g) * cell, cell, cell), glm::vec4(mn, 0.0f),
+        lmInfo[inst] = {glm::vec4((k % g) * cell, (static_cast<float>(k) / g) * cell, cell, cell), glm::vec4(mn, 0.0f),
                         glm::vec4(mx - mn, 0.0f)};
     }
 }

@@ -183,25 +183,6 @@
     },
     {
       "frames": [
-        "toggle_disabled",
-        "toggle_enabled",
-        "toggle_disabled_hover",
-        "toggle_enabled_hover"
-      ],
-      "currentFrame": 0,
-      "name": "z_toggle_dyn_l",
-      "pos": {
-        "x": 0.5,
-        "y": 0.2
-      },
-      "scale": 3.0,
-      "visible": false,
-      "centered": true,
-      "interactable": true,
-      "type": 2
-    },
-    {
-      "frames": [
         "three_way_red",
         "three_way_yellow",
         "three_way_green",

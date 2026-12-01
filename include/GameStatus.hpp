@@ -10,12 +10,11 @@ struct Settings {
         BLINN_PHONG = 1,
         COOK_TORRANCE = 2,
     };
-    bool enableShadows = false;
+    bool shadows = false;
     Shading shading = BASIC;
-    int dynamicLight = false;
-    bool showFps = false;
+    bool fps = false;
 
-    std::string_view shadingString();
+    static std::string_view shadingString(Shading shade);
 };
 
 struct Torch {
@@ -37,32 +36,37 @@ struct Torch {
 
 class GameStatus : public Listener<Key> {
   public:
-    Player player{};
-    Settings settings{};
-    std::vector<Torch> torches;
+    enum class State { NONE, START, GAME, PAUSE, SETTINGS, END };
+
+    void loadLights(std::string_view jsonFile);
+    void loadDoors(std::string_view jsonFile);
+    void onEvent(Key key) override;
+
+    Player &getPlayer();
+    const Door &getDoor(const std::string &id);
+    void toggleDoor(const std::string &id, Instance &instance);
+    void setLockDoor(const std::string &id, bool isLocked);
+    const std::vector<Torch> &getTorches();
+    void toggleLight(const std::string &id);
+    const Torch &getTorch(std::string_view id);
+
+    State getState() const;
+    void setState(State newState);
+    void toggleShadows();
+    bool isShadows() const;
+    void toggleShading();
+    Settings::Shading getShading() const;
+    void toggleFPS();
+    bool isFPS() const;
 
     bool lightMapPending = true;
     bool lightMapRunning = false;
 
-    // room the player is in (0 = not known yet), updated by SceneLoader
-    int playerRoom = 0;
+  private:
+    Player player{};
+    Settings settings{};
+    std::vector<Torch> torches;
+    std::map<std::string, Door> doors;
 
-    Door door_1_2{"door_1_2", false, false};
-    Door door_1_4{"door_1_4", true, false}; // secret mechanism
-    Door door_1_5{"door_1_5", false, false};
-    Door door_2_3{"door_2_3", true, false}; // key_1
-    Door door_5_6{"door_5_6", true, false}; // key_2
-    Door door_6_7{"door_6_7", false, false};
-    Door door_7_o{"door_7_o", true, false}; // key_3
-
-    // how many open doors the light of a torch can go through and still be seen by the player
-    static constexpr int LIGHT_DOOR_DEPTH = 2;
-
-    enum class State { NONE, START, GAME, PAUSE, SETTINGS, END };
     State state{State::START};
-
-    std::vector<int> roomsAround(int room, int depth, bool onlyOpen);
-    std::vector<int> litRooms();
-    void loadLights(std::string_view jsonFile);
-    void onEvent(Key key) override;
 };

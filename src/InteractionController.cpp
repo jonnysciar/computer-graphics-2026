@@ -8,24 +8,26 @@ InteractionController::InteractionController(CollisionDetector *collisionDetecto
                                              std::vector<Interactable> interactables)
     : collisionDetector(collisionDetector), interactables(std::move(interactables)) {}
 
-void InteractionController::checkInteractionReach(SceneHandler *sceneHandler, GameStatus &gs) {
+void InteractionController::checkInteractionReach(SceneHandler *handler, GameStatus &gs) {
     for (auto &interactable : interactables) {
-        auto isCol = gs.player.reachCollider.collidesWith(*interactable.instance->C);
+        auto isCol = gs.getPlayer().reachCollider.collidesWith(*interactable.instance->C);
         if (isCol && !interactable.reachable) {
-            sceneHandler->onInteractionReach(*interactable.instance->id, gs);
+            handler->onInteractionReach(*interactable.instance->id, gs);
             interactable.reachable = true;
         } else if (!isCol && interactable.reachable) {
-            sceneHandler->offInteractionReach(*interactable.instance->id, gs);
+            handler->offInteractionReach(*interactable.instance->id, gs);
             interactable.reachable = false;
         }
     }
 }
 
-void InteractionController::interact(GameStatus &gs) {
+void InteractionController::interact(SceneHandler *handler, GameStatus &gs) {
     for (auto &in : interactables) {
         if (!in.reachable)
             continue;
 
-        in.callback(in, gs);
+        if (in.callback(in, gs)) {
+            handler->onInteractionReach(*in.instance->id, gs);
+        }
     }
 }

@@ -1,0 +1,46 @@
+{
+  "doors": [
+    {
+      "id": "door_1_2",
+      "isLocked": false,
+      "isOpen": false,
+      "openRotation": -90.0
+    },
+    {
+      "id": "door_1_4",
+      "isLocked": true,
+      "isOpen": false,
+      "openRotation": 0.0
+    },
+    {
+      "id": "door_1_5",
+      "isLocked": true,
+      "isOpen": false,
+      "openRotation": 90.0
+    },
+    {
+      "id": "door_2_3",
+      "isLocked": true,
+      "isOpen": false,
+      "openRotation": 90.0
+    },
+    {
+      "id": "door_5_6",
+      "isLocked": false,
+      "isOpen": false,
+      "openRotation": 90.0
+    },
+    {
+      "id": "door_6_7",
+      "isLocked": false,
+      "isOpen": false,
+      "openRotation": -90.0
+    },
+    {
+      "id": "door_7_o",
+      "isLocked": true,
+      "isOpen": false,
+      "openRotation": 0.0
+    }
+  ]
+}

@@ -49,14 +49,13 @@ HudManager::HudManager(BaseProject *basep, int w, int h) : bp(basep) {
     nlohmann::json hud_elements = nlohmann::json::parse(ifs);
     parseHudElements(hud_elements);
 
-    elements["z_play"].callback = HudHelper::playResumeButtonHandler;
-    elements["z_resume"].callback = HudHelper::playResumeButtonHandler;
-    elements["z_settings"].callback = HudHelper::settingsButtonHandler;
-    elements["z_exit"].callback = HudHelper::exitButtonHandler;
+    elements.at("z_play").callback = HudHelper::playResumeButtonHandler;
+    elements.at("z_resume").callback = HudHelper::playResumeButtonHandler;
+    elements.at("z_settings").callback = HudHelper::settingsButtonHandler;
+    elements.at("z_exit").callback = HudHelper::exitButtonHandler;
 
-    elements["z_toggle_fps"].callback = HudHelper::fpsToggleHandler;
-    elements["z_toggle_shadows"].callback = HudHelper::shadowsToggleHandler;
-    elements["z_toggle_dyn_l"].callback = HudHelper::dynamicLightToggleHandler;
+    elements.at("z_toggle_fps").callback = HudHelper::fpsToggleHandler;
+    elements.at("z_toggle_shadows").callback = HudHelper::shadowsToggleHandler;
 
     hudText = std::make_unique<HudText>("assets/textures/hud/hud_font.json",
                                         this->frames["font"].pos * glm::vec2(texW, texH));
@@ -146,7 +145,7 @@ void HudManager::buildMesh() {
 void HudManager::buildFPS(GameStatus &gs, float deltaT) {
     static char str[15] = {0};
 
-    if (gs.settings.showFps) {
+    if (gs.isFPS()) {
         countedFrame++;
         elapsed += deltaT;
         if (elapsed > 1.0f) {
@@ -173,82 +172,78 @@ void HudManager::buildFPS(GameStatus &gs, float deltaT) {
 
 void HudManager::buildUI(GameStatus &gs) {
     static char str[50] = {0};
-    if (gs.state == prevState) {
+    if (gs.getState() == prevState) {
         return;
     }
 
-    elements["menu"].visible = false;
+    elements.at("menu").visible = false;
 
     // Buttons
-    elements["z_play"].visible = false;
-    elements["z_settings"].visible = false;
-    elements["z_exit"].visible = false;
-    elements["z_resume"].visible = false;
-    elements["z_back"].visible = false;
+    elements.at("z_play").visible = false;
+    elements.at("z_settings").visible = false;
+    elements.at("z_exit").visible = false;
+    elements.at("z_resume").visible = false;
+    elements.at("z_back").visible = false;
 
     // Toggles
-    elements["z_toggle_fps"].visible = false;
-    elements["z_toggle_shadows"].visible = false;
-    elements["z_toggle_dyn_l"].visible = false;
-    elements["z_toggle_shading"].visible = false;
+    elements.at("z_toggle_fps").visible = false;
+    elements.at("z_toggle_shadows").visible = false;
+    elements.at("z_toggle_shading").visible = false;
 
     hudText->removeText("menu");
     hudText->removeText("settings_fps");
     hudText->removeText("settings_shadows");
-    hudText->removeText("settings_dyn_l");
     hudText->removeText("settings_shading");
     dirty = true;
 
-    switch (gs.state) {
+    switch (gs.getState()) {
     case GameStatus::State::START:
-        elements["menu"].visible = true;
-        elements["z_play"].visible = true;
-        elements["z_settings"].visible = true;
-        elements["z_exit"].visible = true;
+        elements.at("menu").visible = true;
+        elements.at("z_play").visible = true;
+        elements.at("z_settings").visible = true;
+        elements.at("z_exit").visible = true;
         hudText->addText("menu", {"Welcome to Haunted Castle!", glm::vec4(0.0f, -0.45f, 4.0f, 1.0f)});
         break;
     case GameStatus::State::GAME:
         break;
     case GameStatus::State::PAUSE:
-        elements["menu"].visible = true;
-        elements["z_resume"].visible = true;
-        elements["z_settings"].visible = true;
-        elements["z_exit"].visible = true;
+        elements.at("menu").visible = true;
+        elements.at("z_resume").visible = true;
+        elements.at("z_settings").visible = true;
+        elements.at("z_exit").visible = true;
         hudText->addText("menu", {"Game is paused", glm::vec4(0.0f, -0.45f, 5.0f, 1.0f)});
         break;
     case GameStatus::State::SETTINGS:
-        elements["menu"].visible = true;
-        elements["z_toggle_fps"].visible = true;
-        elements["z_toggle_shadows"].visible = true;
-        elements["z_toggle_dyn_l"].visible = true;
-        elements["z_toggle_shading"].visible = true;
-        elements["z_back"].visible = true;
-        elements["z_back"].callback = [prevState = this->prevState](HudElement *self, GameStatus &gs) {
-            gs.state = prevState;
+        elements.at("menu").visible = true;
+        elements.at("z_toggle_fps").visible = true;
+        elements.at("z_toggle_shadows").visible = true;
+        elements.at("z_toggle_shading").visible = true;
+        elements.at("z_back").visible = true;
+        elements.at("z_back").callback = [prevState = this->prevState](HudElement *self, GameStatus &gs) {
+            gs.setState(prevState);
         };
-        elements["z_toggle_shading"].callback = [prevState = this->prevState, this](HudElement *self, GameStatus &gs) {
+        elements.at("z_toggle_shading").callback = [prevState = this->prevState, this](HudElement *self,
+                                                                                       GameStatus &gs) {
             HudHelper::shadingToggleHandler(self, gs);
             this->prevState = prevState;
         };
 
-        elements["z_toggle_fps"].currentFrame = gs.settings.showFps;
-        elements["z_toggle_shadows"].currentFrame = gs.settings.enableShadows;
-        elements["z_toggle_dyn_l"].currentFrame = gs.settings.dynamicLight;
-        elements["z_toggle_shading"].currentFrame = gs.settings.shading;
+        elements.at("z_toggle_shadows").currentFrame = gs.isShadows();
+        elements.at("z_toggle_shading").currentFrame = gs.getShading();
+        elements.at("z_toggle_fps").currentFrame = gs.isFPS();
 
-        std::snprintf(str, sizeof(str), "Change shading (%s)", gs.settings.shadingString().data());
+        std::snprintf(str, sizeof(str), "Change shading (%s)", Settings::shadingString(gs.getShading()).data());
 
         hudText->addText("menu", {"Settings", glm::vec4(0.0f, -0.45f, 5.0f, 1.0f)});
         hudText->addText("settings_fps", {"Enable FPS counter   ", glm::vec4(-0.8f, -0.25f, 3.0f, 0.0f)});
         hudText->addText("settings_shadows", {"Enable Shadows       ", glm::vec4(-0.8f, -0.05f, 3.0f, 0.0f)});
-        hudText->addText("settings_dyn_l", {"Enable dynamic lights", glm::vec4(-0.8f, 0.15f, 3.0f, 0.0f)});
         hudText->addText("settings_shading", {str, glm::vec4(-0.8f, 0.36f, 2.3f, 0.0f)});
         break;
     case GameStatus::State::END:
         hudText->removeAllTexts();
-        elements["menu"].visible = true;
-        elements["prompt"].visible = false;
-        elements["z_exit"].visible = true;
+        elements.at("menu").visible = true;
+        elements.at("prompt").visible = false;
+        elements.at("z_exit").visible = true;
         hudText->addText("menu", {"CONGRATULATIONS!", glm::vec4(0.0f, -0.45f, 5.0f, 1.0f)});
         hudText->addText("menu_2", {"You completed the ", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
         hudText->addText("menu_3", {"Hunted Castle Game!", glm::vec4(0.0f, 0.0f, 5.0f, 1.0f)});
@@ -257,7 +252,7 @@ void HudManager::buildUI(GameStatus &gs) {
         break;
     }
 
-    prevState = gs.state;
+    prevState = gs.getState();
 }
 
 void HudManager::onResize(int w, int h) {
@@ -288,9 +283,9 @@ void HudManager::updateUniformBuffer(int currentImage, GameStatus &gameStatus, f
     buildFPS(gameStatus, deltaT);
     buildUI(gameStatus);
 
-    for (const auto &id : gameStatus.player.collectedItems) {
-        if (!elements[id].visible) {
-            elements[id].visible = true;
+    for (const auto &id : gameStatus.getPlayer().collectedItems) {
+        if (!elements.at(id).visible) {
+            elements.at(id).visible = true;
             dirty |= true;
         }
     }
@@ -305,14 +300,16 @@ void HudManager::updateUniformBuffer(int currentImage, GameStatus &gameStatus, f
 }
 
 void HudManager::setPrompt(std::string_view text) {
-    elements["prompt"].visible = !text.empty();
-    if (text.empty()) {
-        hudText->removeText("prompt");
-    } else {
-        hudText->addText("prompt",
-                         {text, glm::vec4(elements["prompt"].pos, 3.0f, elements["prompt"].centered ? 1.0f : 0.0f)});
-    }
+    elements.at("prompt").visible = !text.empty();
+    hudText->addText("prompt",
+                     {text, glm::vec4(elements.at("prompt").pos, 3.0f, elements.at("prompt").centered ? 1.0f : 0.0f)});
 
+    dirty = true;
+}
+
+void HudManager::removePrompt() {
+    elements.at("prompt").visible = false;
+    hudText->removeText("prompt");
     dirty = true;
 }
 
