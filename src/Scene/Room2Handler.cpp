@@ -10,28 +10,22 @@ Room2Handler::Room2Handler(SceneLoader *sceneLoader, HudManager *hudManager, Gam
     for (auto &torch : gs.torches) {
         if (torch.room != 2 || !torch.interactable)
             continue;
-        interMap.insert({torch.id, Interactable{.instance = nullptr, .callback = [&](Interactable &, GameStatus &gs) {
-                                                    torch.on = !torch.on;
-                                                    for (Instance *d14 : instances) {
-                                                        if (*d14->id == "door_1_4") {
-                                                            if (HandlerHelper::isTorchPuzzleSatisfied(gs.torches)) {
-                                                                // std::cout << "[DEBUG] hideInstance next line\n" <<
-                                                                // std::endl;
-                                                                HandlerHelper::hideInstance(d14);
-                                                                gs.door_1_4.setIsOpen(true);
-                                                                gs.door_1_4.setIsLocked(false);
-                                                            } else {
-                                                                // std::cout << "[DEBUG] sendInstanceToCoordinates next
-                                                                // line\n" << std::endl;
-                                                                HandlerHelper::sendInstanceToCoordinates(d14, -16.1f,
-                                                                                                         0.0f, 1.9f);
-                                                                gs.door_1_4.setIsOpen(false);
-                                                                gs.door_1_4.setIsLocked(true);
-                                                            }
-                                                        }
-                                                    }
-                                                }}});
+        interMap.insert(
+            {torch.id, Interactable{.instance = nullptr, .callback = [this, &torch](Interactable &, GameStatus &gs) {
+                                        if (gs.state != GameStatus::State::GAME)
+                                            return;
+
+                                        torch.on = !torch.on;
+                                        setDoorOpen("door_1_4", HandlerHelper::isTorchPuzzleSatisfied(gs.torches), gs);
+                                    }}});
     }
+
+    // the torch puzzle lifts the secret door
+    addDoor("door_1_4", &GameStatus::door_1_4, "door_lift");
+    InstanceAnimation &lift = animations.at("door_1_4");
+    lift.solidWhileMoving = true;
+    lift.movingScale = glm::vec3(0.9f, 1.0f, 1.0f); // as thick as the wall it slides into
+
     setupInteractionController();
 }
 

@@ -12,6 +12,7 @@
 #include <glm/geometric.hpp>
 #include <iostream>
 #include <iterator>
+#include <stdexcept>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -293,6 +294,7 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         std::cout << "ERROR LOADING THE SCENE\n";
         exit(-1);
     }
+    animations.init(*scene.As[scene.AsIds.at("interactions")]);
 
     for (auto &sm : smMap | std::views::values) {
         sm.attachScene(&scene, [](const Instance &inst) -> bool { return !inst.id->starts_with("flame"); });
@@ -433,6 +435,14 @@ const std::vector<Instance *> &SceneLoader::getInstances() { return instances; }
 
 CollisionDetector *SceneLoader::getCollisionDetector() const { return collisionDetector.get(); }
 
+AnimTrack *SceneLoader::getAnimation(const std::string &name) {
+    AnimTrack *track = animations.getAnim(name);
+    if (track == nullptr)
+        throw std::runtime_error("Animation not found: " + name);
+
+    return track;
+}
+
 void SceneLoader::refreshColliders() { scene.refreshColliderVisualizer(); }
 
 void SceneLoader::cleanUp() {
@@ -450,6 +460,7 @@ void SceneLoader::cleanUp() {
         sm.localCleanup();
     }
 
+    animations.cleanup();
     scene.localCleanup();
     rp.destroy();
 }

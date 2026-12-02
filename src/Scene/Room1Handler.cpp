@@ -11,52 +11,12 @@ Room1Handler::Room1Handler(SceneLoader *sceneLoader, HudManager *hudManager, Gam
                                        HandlerHelper::hideInstance(i.instance);
                                        gs.player.pickUp(*i.instance->id);
                                    }}},
-        {"door_1_2",
-         Interactable{.instance = nullptr,
-                      .callback =
-                          [sceneLoader](Interactable &i, GameStatus &gs) {
-                              if (!gs.door_1_2.getIsLocked()) {
-                                  if (gs.door_1_2.getIsOpen()) {
-                                      gs.door_1_2.rotateInstanceY(i.instance, +90.0f);
-                                      gs.door_1_2.setIsOpen(false);
-
-                                      glm::vec3 newPos = gs.player.pos + glm::vec3(-2.0f, 0.0f, 0.0f);
-                                      gs.player.pos =
-                                          sceneLoader->getCollisionDetector()->CollisionDetector::resolveCollision(
-                                              gs.player, newPos);
-                                  } else {
-                                      gs.door_1_2.rotateInstanceY(i.instance, -90.0f);
-                                      gs.door_1_2.setIsOpen(true);
-
-                                      glm::vec3 newPos = gs.player.pos + glm::vec3(0.0f, 0.0f, -2.0f);
-                                      gs.player.pos =
-                                          sceneLoader->getCollisionDetector()->CollisionDetector::resolveCollision(
-                                              gs.player, newPos);
-                                  }
-                              }
-                          }}},
-        {"door_1_5",
-         Interactable{.instance = nullptr, .callback = [sceneLoader](Interactable &i, GameStatus &gs) {
-                          if (!gs.door_1_5.getIsLocked()) {
-                              if (gs.door_1_5.getIsOpen()) {
-                                  gs.door_1_5.rotateInstanceY(i.instance, -90.0f);
-                                  gs.door_1_5.setIsOpen(false);
-
-                                  glm::vec3 newPos = gs.player.pos + glm::vec3(0.0f, 0.0f, -2.0f);
-                                  gs.player.pos =
-                                      sceneLoader->getCollisionDetector()->CollisionDetector::resolveCollision(
-                                          gs.player, newPos);
-                              } else {
-                                  gs.door_1_5.rotateInstanceY(i.instance, +90.0f);
-                                  gs.door_1_5.setIsOpen(true);
-
-                                  glm::vec3 newPos = gs.player.pos + glm::vec3(-2.0f, 0.0f, 0.0f);
-                                  gs.player.pos =
-                                      sceneLoader->getCollisionDetector()->CollisionDetector::resolveCollision(
-                                          gs.player, newPos);
-                              }
-                          }
-                      }}}};
+        {"door_1_2", Interactable{.instance = nullptr,
+                                  .callback = [this](Interactable &, GameStatus &gs) { toggleDoor("door_1_2", gs); }}},
+        {"door_1_5", Interactable{.instance = nullptr,
+                                  .callback = [this](Interactable &, GameStatus &gs) { toggleDoor("door_1_5", gs); }}}};
+    addDoor("door_1_2", &GameStatus::door_1_2, "door_open_reverse");
+    addDoor("door_1_5", &GameStatus::door_1_5, "door_open");
 
     for (auto &torch : gs.torches) {
         if (torch.room != 1 || !torch.interactable)
@@ -81,15 +41,6 @@ void Room1Handler::onInteractionReach(std::string_view id, GameStatus &gs) {
     }
     if (id == "door_1_2" || id == "door_1_5") {
         hudManager->setPrompt("Press E to open/close");
-        return;
-    }
-    if (id == "door_1_4") {
-        if (HandlerHelper::isTorchPuzzleSatisfied(gs.torches)) {
-            gs.door_1_4.setIsLocked(false);
-            // hudManager->setPrompt("Press E to open/close");
-        } else {
-            gs.door_1_4.setIsLocked(true);
-        }
         return;
     }
     hudManager->setPrompt("Press E to pick up");

@@ -2,6 +2,7 @@
 
 #include <modules/Starter.hpp>
 #include <modules/Scene.hpp>
+#include <modules/Animations.hpp>
 
 #include "CameraController.hpp"
 #include "GameStatus.hpp"
@@ -21,6 +22,7 @@ class SceneLoader {
     std::map<std::string, ShadowMapper> smMap;
 
     Scene scene;
+    Animations animations;
 
     std::vector<VertexDescriptorRef> vdrs;
     std::vector<TechniqueRef> prs;
@@ -72,6 +74,8 @@ class SceneLoader {
     const std::vector<Instance *> &getInstances();
 
     CollisionDetector *getCollisionDetector() const;
+
+    AnimTrack *getAnimation(const std::string &name);
 
     void refreshColliders();
 

@@ -27,19 +27,4 @@ class Door {
         const int other = r1 == room ? r2 : r2 == room ? r1 : -1;
         return other >= 1 && other <= 9 ? other : -1; // "o" = outside
     }
-
-    void rotateInstanceY(Instance *instance, float angle) {
-        if (instance == nullptr || instance->C == nullptr) {
-            return;
-        }
-        glm::vec3 pivot = glm::vec3(instance->Wm[3]);
-
-        glm::mat4 ti = glm::translate(glm::mat4(1.0f), -pivot);
-        glm::mat4 ry = glm::rotate(glm::mat4(1.0f), glm::radians(angle), glm::vec3(0.0f, 1.0f, 0.0f));
-        glm::mat4 tf = glm::translate(glm::mat4(1.0f), pivot);
-
-        instance->Wm = tf * ry * ti * instance->Wm;
-
-        instance->C->setWorldMatrix(instance->Wm);
-    }
 };

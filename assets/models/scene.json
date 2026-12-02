@@ -1,5 +1,11 @@
 {
-  "assetfiles": [],
+  "assetfiles": [
+    {
+      "id": "interactions",
+      "file": "assets/models/animations/interactions.gltf",
+      "format": "GLTF"
+    }
+  ],
   "models": [
     {
       "id": "arms",
