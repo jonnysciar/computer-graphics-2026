@@ -85,7 +85,7 @@
       "id": "flame_3_1",
       "position": [56.39, 5.5, -7.5],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 3,
       "interactable": false
@@ -94,7 +94,7 @@
       "id": "flame_3_2",
       "position": [55.42, 5.5, 7.5],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 3,
       "interactable": false
@@ -103,7 +103,7 @@
       "id": "flame_4_1",
       "position": [-24.42, 5.5, 7.5],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 4,
       "interactable": false
@@ -112,7 +112,7 @@
       "id": "flame_4_2",
       "position": [-25.06, 5.5, -7.5],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 4,
       "interactable": false
@@ -121,7 +121,7 @@
       "id": "flame_5_1",
       "position": [-7.5, 5.5, -23.52],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 5,
       "interactable": false
@@ -130,7 +130,7 @@
       "id": "flame_5_2",
       "position": [7.5, 5.5, -23.68],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 3.0,
       "on": true,
       "room": 5,
       "interactable": false
@@ -139,7 +139,7 @@
       "id": "flame_6_1",
       "position": [0.26, 5.5, -39.5],
       "color": [1.0, 0.2, 0.0],
-      "g": 1.0,
+      "g": 2.0,
       "on": true,
       "room": 6,
       "interactable": false

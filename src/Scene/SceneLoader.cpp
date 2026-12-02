@@ -174,9 +174,12 @@ void SceneLoader::emissiveUpdateUB(int currentImage, GameStatus &gameStatus, Cam
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
 
-        const auto &t = gameStatus.getTorch(*instance->id);
+        auto t_opt = gameStatus.getTorch(*instance->id);
 
-        lubo.lightColor = glm::vec4(t.color, t.on ? 1.0f : 0.0f);
+        lubo.lightColor = glm::vec4(1.0f, 0.2f, 0.0f, 1.0f);
+        if (t_opt) {
+            lubo.lightColor = glm::vec4(t_opt.value()->color, t_opt.value()->on ? 1.0f : 0.0f);
+        }
         instance->DS[0][0]->map(currentImage, &lubo, 1);
     }
 }

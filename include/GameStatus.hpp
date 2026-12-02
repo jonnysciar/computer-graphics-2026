@@ -3,6 +3,7 @@
 #include "Listener/Listener.hpp"
 #include "Player.hpp"
 #include "Door.hpp"
+#include <optional>
 
 struct Settings {
     enum Shading {
@@ -48,7 +49,7 @@ class GameStatus : public Listener<Key> {
     void setLockDoor(const std::string &id, bool isLocked);
     const std::vector<Torch> &getTorches();
     void toggleLight(const std::string &id);
-    const Torch &getTorch(std::string_view id);
+    std::optional<const Torch *> getTorch(std::string_view id);
 
     State getState() const;
     void setState(State newState);

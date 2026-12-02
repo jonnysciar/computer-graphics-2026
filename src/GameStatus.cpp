@@ -3,6 +3,7 @@
 #include "modules/Scene.hpp"
 #include <algorithm>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -105,9 +106,12 @@ void GameStatus::toggleLight(const std::string &id) {
     this->lightMapPending = true;
 }
 
-const Torch &GameStatus::getTorch(std::string_view id) {
+std::optional<const Torch *> GameStatus::getTorch(std::string_view id) {
     auto it = std::ranges::find_if(torches, [id](const Torch &t) { return t.id == id; });
-    return *it;
+    if (it == torches.end())
+        return std::nullopt;
+
+    return &(*it);
 }
 
 GameStatus::State GameStatus::getState() const { return state; }

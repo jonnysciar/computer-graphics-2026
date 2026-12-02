@@ -48,8 +48,10 @@ void setPrompt(std::string_view id, GameStatus &gs, HudManager *hudManager) {
     }
 
     if (id.starts_with("flame")) {
-        bool on = gs.getTorch(id).on;
-        text = std::string{"Press E to "} + (on ? "extinguish" : "light");
+        auto t_opt = gs.getTorch(id);
+        if (t_opt) {
+            text = std::string{"Press E to "} + (t_opt.value()->on ? "extinguish" : "light");
+        }
     }
 
     hudManager->setPrompt(text);

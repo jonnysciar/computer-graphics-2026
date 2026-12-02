@@ -2983,48 +2983,6 @@
           ]
         },
         {
-          "id": "key_1",
-          "solid": false,
-          "model": "key",
-          "translate": [4.0, 2.0, 4.0],
-          "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-normal",
-            "gold-metallic",
-            "gold-roughness",
-            "gold-ao"
-          ]
-        },
-        {
-          "id": "key_3",
-          "solid": false,
-          "model": "key",
-          "translate": [57.0, 2.0, 0.0],
-          "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-normal",
-            "gold-metallic",
-            "gold-roughness",
-            "gold-ao"
-          ]
-        },
-        {
-          "id": "key_2",
-          "solid": false,
-          "model": "key",
-          "translate": [-25.0, 2.0, 0.0],
-          "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-normal",
-            "gold-metallic",
-            "gold-roughness",
-            "gold-ao"
-          ]
-        },
-        {
           "id": "door_1_2",
           "solid": true,
           "model": "door",
@@ -7800,6 +7758,39 @@
           "translate": [-19.9, 4.5, -37.5],
           "scale": [2.0, 2.0, 2.0],
           "texture": ["flame-albedo", "flame-opac"]
+        },
+        {
+          "id": "key_1",
+          "solid": false,
+          "model": "key",
+          "translate": [4.0, 2.0, 4.0],
+          "scale": [10.0, 10.0, 10.0],
+          "texture": [
+            "gold-albedo",
+            "gold-metallic"
+          ]
+        },
+        {
+          "id": "key_2",
+          "solid": false,
+          "model": "key",
+          "translate": [-25.0, 2.0, 0.0],
+          "scale": [10.0, 10.0, 10.0],
+          "texture": [
+            "gold-albedo",
+            "gold-metallic"
+          ]
+        },
+        {
+          "id": "key_3",
+          "solid": false,
+          "model": "key",
+          "translate": [57.0, 2.0, 0.0],
+          "scale": [10.0, 10.0, 10.0],
+          "texture": [
+            "gold-albedo",
+            "gold-metallic"
+          ]
         }
       ]
     },
