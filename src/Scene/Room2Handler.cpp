@@ -12,23 +12,20 @@ Room2Handler::Room2Handler(SceneLoader *sceneLoader, HudManager *hudManager, Gam
     for (const auto &torch : gs.getTorches()) {
         if (torch.room != 2 || !torch.interactable)
             continue;
-        interMap.insert(
-            {torch.id, Interactable{.instance = nullptr, .callback = [this](Interactable &i, GameStatus &gs) {
-                                        gs.toggleLight(*i.instance->id);
+        interMap.insert({torch.id, Interactable{.instance = nullptr, .callback = [](Interactable &i, GameStatus &gs) {
+                                                    gs.toggleLight(*i.instance->id);
 
-                                        auto it = std::ranges::find_if(
-                                            instances, [](const auto *inst) { return *inst->id == "door_1_4"; });
-                                        if (it == instances.end())
-                                            return true;
-
-                                        if (HandlerHelper::isTorchPuzzleSatisfied(gs.getTorches())) {
-                                            HandlerHelper::hideInstance(*it);
-                                        } else {
-                                            HandlerHelper::sendInstanceToCoordinates(*it, -16.1f, 0.0f, 1.9f);
-                                        }
-                                        return true;
-                                    }}});
+                                                    if (HandlerHelper::isTorchPuzzleSatisfied(gs.getTorches())) {
+                                                        gs.setLockDoor("door_1_4", false);
+                                                        gs.toggleDoor("door_1_4");
+                                                    } else {
+                                                        gs.toggleDoor("door_1_4");
+                                                        gs.setLockDoor("door_1_4", true);
+                                                    }
+                                                    return true;
+                                                }}});
     }
+
     setupInteractionController();
 }
 

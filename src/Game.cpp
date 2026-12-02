@@ -32,7 +32,7 @@ void Game::localInit() {
     hudManager = std::make_unique<HudManager>(this, windowWidth, windowHeight);
 
     gameStatus.loadLights("assets/models/lights.json");
-    gameStatus.loadDoors("assets/models/doors.json");
+    gameStatus.loadDoors("assets/models/doors.json", sceneLoader.get());
     sceneLoader->setLights(gameStatus);
 
     sceneHandlers.push_back(std::make_unique<Room1Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
@@ -64,7 +64,11 @@ void Game::updateUniformBuffer(uint32_t currentImage) {
 
     inputManager->update(gameStatus, deltaT);
 
-    std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->checkInteractionReach(gameStatus); });
+    gameStatus.updateAnimations(deltaT);
+
+    if (gameStatus.getState() == GameStatus::State::GAME) {
+        std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->checkInteractionReach(gameStatus); });
+    }
 
     sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController);
     hudManager->updateUniformBuffer(currentImage, gameStatus, deltaT);

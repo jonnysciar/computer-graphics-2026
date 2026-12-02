@@ -1,0 +1,154 @@
+{
+	"asset": {
+		"version": "2.0"
+	},
+	"scene": 0,
+	"scenes": [
+		{
+			"nodes": [
+				0
+			]
+		}
+	],
+	"nodes": [
+		{
+			"name": "door"
+		}
+	],
+	"animations": [
+		{
+			"name": "door_open",
+			"channels": [
+				{
+					"sampler": 0,
+					"target": {
+						"node": 0,
+						"path": "rotation"
+					}
+				}
+			],
+			"samplers": [
+				{
+					"input": 0,
+					"output": 1,
+					"interpolation": "LINEAR"
+				}
+			]
+		},
+		{
+			"name": "door_open_reverse",
+			"channels": [
+				{
+					"sampler": 0,
+					"target": {
+						"node": 0,
+						"path": "rotation"
+					}
+				}
+			],
+			"samplers": [
+				{
+					"input": 0,
+					"output": 2,
+					"interpolation": "LINEAR"
+				}
+			]
+		},
+		{
+			"name": "door_lift",
+			"channels": [
+				{
+					"sampler": 0,
+					"target": {
+						"node": 0,
+						"path": "translation"
+					}
+				}
+			],
+			"samplers": [
+				{
+					"input": 3,
+					"output": 4,
+					"interpolation": "LINEAR"
+				}
+			]
+		}
+	],
+	"accessors": [
+		{
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 9,
+			"type": "SCALAR",
+			"min": [
+				0
+			],
+			"max": [
+				1.2000000476837158
+			]
+		},
+		{
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 9,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 9,
+			"type": "VEC4"
+		},
+		{
+			"bufferView": 3,
+			"componentType": 5126,
+			"count": 17,
+			"type": "SCALAR",
+			"min": [
+				0
+			],
+			"max": [
+				6
+			]
+		},
+		{
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 17,
+			"type": "VEC3"
+		}
+	],
+	"bufferViews": [
+		{
+			"buffer": 0,
+			"byteOffset": 0,
+			"byteLength": 36
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 36,
+			"byteLength": 144
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 180,
+			"byteLength": 144
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 324,
+			"byteLength": 68
+		},
+		{
+			"buffer": 0,
+			"byteOffset": 392,
+			"byteLength": 204
+		}
+	],
+	"buffers": [
+		{
+			"byteLength": 596,
+			"uri": "data:application/octet-stream;base64,AAAAAJqZGT6amZk+ZmbmPpqZGT8AAEA/ZmZmP2Zmhj+amZk/AAAAAAAAAAAAAAAAAACAPwAAAAAvNAo9AAAAAK/afz8AAAAAc7L6PQAAAAAkE34/AAAAAKTbez4AAAAA0SJ4PwAAAAAV78M+AAAAAF6DbD8AAAAAn+8CPwAAAAA0+1s/AAAAANF/HT8AAAAAEtFJPwAAAAD3zi4/AAAAACkGOz8AAAAA8wQ1PwAAAADzBDU/AAAAAAAAAIAAAAAAAACAPwAAAAAvNAq9AAAAAK/afz8AAAAAc7L6vQAAAAAkE34/AAAAAKTbe74AAAAA0SJ4PwAAAAAV78O+AAAAAF6DbD8AAAAAn+8CvwAAAAA0+1s/AAAAANF/Hb8AAAAAEtFJPwAAAAD3zi6/AAAAACkGOz8AAAAA8wQ1vwAAAADzBDU/AAAAAAAAwD4AAEA/AACQPwAAwD8AAPA/AAAQQAAAKEAAAEBAAABYQAAAcEAAAIRAAACQQAAAnEAAAKhAAAC0QAAAwEAAAAAAAAAAAAAAAAAAAAAAZiaLPQAAAAAAAAAAmhmFPgAAAAAAAAAAZu4OPwAAAAAAAAAAAAByPwAAAAAAAAAAAJyzPwAAAAAAAAAAZgb1PwAAAAAAAAAAM30dQAAAAAAAAAAAmplBQAAAAAAAAAAAALZlQAAAAAAAAAAAAFiEQAAAAAAAAAAAmrKUQAAAAAAAAAAAmlmjQAAAAAAAAAAAzbuvQAAAAAAAAAAAAEi5QAAAAAAAAAAAAG2/QAAAAAAAAAAAmpnBQAAAAAA="
+		}
+	]
+}

@@ -236,6 +236,7 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         std::cout << "ERROR LOADING THE SCENE\n";
         exit(-1);
     }
+    animations.init(*scene.As[scene.AsIds.at("interactions")]);
 
     buildLightmapLayout();
     staticLightMapper.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv",
@@ -310,6 +311,14 @@ const std::vector<Instance *> &SceneLoader::getInstances() { return instances; }
 
 CollisionDetector *SceneLoader::getCollisionDetector() const { return collisionDetector.get(); }
 
+AnimTrack *SceneLoader::getAnimation(const std::string &name) {
+    AnimTrack *track = animations.getAnim(name);
+    if (track == nullptr)
+        throw std::runtime_error("Animation not found: " + name);
+
+    return track;
+}
+
 void SceneLoader::refreshColliders() { scene.refreshColliderVisualizer(); }
 
 void SceneLoader::cleanUp() {
@@ -326,6 +335,7 @@ void SceneLoader::cleanUp() {
     shadowMapper.localCleanup();
     staticLightMapper.localCleanup();
 
+    animations.cleanup();
     scene.localCleanup();
     rp.destroy();
 }

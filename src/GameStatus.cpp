@@ -1,11 +1,15 @@
 #include "GameStatus.hpp"
+#include "Scene/SceneLoader.hpp"
 #include "Door.hpp"
+#include "InstanceAnimation.hpp"
 #include "modules/Scene.hpp"
 #include <algorithm>
 #include <iostream>
 #include <optional>
+#include <ranges>
 #include <string>
 #include <string_view>
+#include <vector>
 
 std::string_view Settings::shadingString(Settings::Shading shade) {
     switch (shade) {
@@ -40,16 +44,35 @@ void GameStatus::loadLights(std::string_view jsonFile) {
     }
 }
 
-void GameStatus::loadDoors(std::string_view jsonFile) {
+void GameStatus::loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader) {
     std::ifstream ifs(jsonFile.data());
     nlohmann::json json = nlohmann::json::parse(ifs);
 
     if (!json.contains("doors"))
         return;
 
+    const auto &instances = sceneLoader->getInstances();
+
     for (auto &d : json.at("doors")) {
-        doors[d.at("id").get<std::string>()] =
-            Door{d.at("isLocked").get<bool>(), d.at("isOpen").get<bool>(), d.at("openRotation").get<float>()};
+        auto id = d.at("id").get<std::string>();
+        auto inst_it = std::ranges::find_if(instances, [&id](const Instance *inst) { return *inst->id == id; });
+
+        if (inst_it == instances.end()) {
+            continue;
+        }
+
+        std::unique_ptr<InstanceAnimation> anim;
+        if (d.contains("animation")) {
+            auto anim_name = d.at("animation").get<std::string>();
+            anim = std::make_unique<InstanceAnimation>(*inst_it, sceneLoader->getAnimation(anim_name));
+            if (id == "door_1_4") {
+                anim->solidWhileMoving = true;
+                anim->movingScale = glm::vec3(0.9f, 1.0f, 1.0f);
+            }
+        }
+
+        doors[id] = Door{*inst_it, d.at("isLocked").get<bool>(), d.at("isOpen").get<bool>(),
+                         d.at("openRotation").get<float>(), std::move(anim)};
     }
 }
 
@@ -87,10 +110,11 @@ Player &GameStatus::getPlayer() { return player; }
 
 const Door &GameStatus::getDoor(const std::string &id) { return doors.at(id); }
 
-void GameStatus::toggleDoor(const std::string &id, Instance &instance) {
-    doors.at(id).toggleOpenClose(instance);
-    this->lightMapPending = true;
-    this->shadowMapPending = true;
+void GameStatus::toggleDoor(const std::string &id) {
+    if (doors.at(id).toggleOpenClose()) {
+        this->lightMapPending = true;
+        this->shadowMapPending = true;
+    }
 }
 
 void GameStatus::setLockDoor(const std::string &id, bool isLocked) { doors.at(id).setIsLocked(isLocked); }
@@ -135,3 +159,15 @@ Settings::Shading GameStatus::getShading() const { return settings.shading; }
 void GameStatus::toggleFPS() { settings.fps = !settings.fps; }
 
 bool GameStatus::isFPS() const { return settings.fps; }
+
+void GameStatus::updateAnimations(float deltaT) {
+    bool update = false;
+    for (auto &d : doors | std::views::values) {
+        update |= d.updateAnimation(deltaT);
+    }
+
+    if (update) {
+        this->lightMapPending = true;
+        this->shadowMapPending = true;
+    }
+}
