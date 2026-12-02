@@ -212,7 +212,7 @@ vec3 computeLight(vec3 albedo) {
         int torch = int(gubo.lightParams[i].w); // shadow maps are indexed by torch, not by slot
         float NdotLg = clamp(dot(Ng, L), 0.0, 1.0);
         if (gubo.settings.x > 0.0 && torch < textureSize(shadowMaps, 0).z / 6) {
-            visibility = computeShadow(i, lPos, Ng, L, NdotLg, uvScale);
+            visibility = computeShadow(torch, lPos, Ng, L, NdotLg, uvScale);
             if (visibility <= 0.0) continue;
         }
 
