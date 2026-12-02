@@ -5,6 +5,8 @@
 #include "Door.hpp"
 #include <optional>
 
+class SceneLoader;
+
 struct Settings {
     enum Shading {
         BASIC = 0,
@@ -40,12 +42,12 @@ class GameStatus : public Listener<Key> {
     enum class State { NONE, START, GAME, PAUSE, SETTINGS, END };
 
     void loadLights(std::string_view jsonFile);
-    void loadDoors(std::string_view jsonFile);
+    void loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader);
     void onEvent(Key key) override;
 
     Player &getPlayer();
     const Door &getDoor(const std::string &id);
-    void toggleDoor(const std::string &id, Instance &instance);
+    void toggleDoor(const std::string &id);
     void setLockDoor(const std::string &id, bool isLocked);
     const std::vector<Torch> &getTorches();
     void toggleLight(const std::string &id);
@@ -59,6 +61,8 @@ class GameStatus : public Listener<Key> {
     Settings::Shading getShading() const;
     void toggleFPS();
     bool isFPS() const;
+
+    void updateAnimations(float deltaT);
 
     bool lightMapPending = true;
     bool lightMapRunning = false;

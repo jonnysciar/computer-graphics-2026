@@ -2,6 +2,7 @@
 
 #include <modules/Starter.hpp>
 #include <modules/Scene.hpp>
+#include <modules/Animations.hpp>
 
 #include "CameraController.hpp"
 #include "GameStatus.hpp"
@@ -21,6 +22,7 @@ class SceneLoader {
     std::map<std::string, std::vector<Pipeline>> pMap;
 
     Scene scene;
+    Animations animations;
 
     std::vector<VertexDescriptorRef> vdrs;
     std::vector<TechniqueRef> prs;
@@ -34,6 +36,10 @@ class SceneLoader {
     std::unordered_map<const Instance *, StaticLightMapper::LightmapInfo> lmInfo;
     std::vector<glm::vec4> lightPos;
     bool renderShadows;
+
+    // world matrix and bounds of each instance at the last check, to detect the objects that moved
+    std::vector<glm::mat4> lastWm;
+    std::vector<AABBextents> lastBox;
 
     static std::vector<PipelineAndTexturesDefs> generateTextureDef(std::string_view tech_name,
                                                                    std::vector<Pipeline> &pipelines, int numTextures);
@@ -63,6 +69,8 @@ class SceneLoader {
     const std::vector<Instance *> &getInstances();
 
     CollisionDetector *getCollisionDetector() const;
+
+    AnimTrack *getAnimation(const std::string &name);
 
     void refreshColliders();
 

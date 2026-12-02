@@ -34,7 +34,7 @@ bool doorCallback(Instance *instance, GameStatus &gs, HudManager *hudManager) {
         return false;
     }
 
-    gs.toggleDoor(*instance->id, *instance);
+    gs.toggleDoor(*instance->id);
     return true;
 }
 
