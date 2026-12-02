@@ -66,6 +66,10 @@ void Game::updateUniformBuffer(uint32_t currentImage) {
 
     inputManager->update(gameStatus, deltaT);
 
+    if (gameStatus.state == GameStatus::State::GAME) {
+        std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->updateAnimations(gameStatus, deltaT); });
+    }
+
     std::ranges::for_each(sceneHandlers, [&](auto &handler) { handler->checkInteractionReach(gameStatus); });
 
     sceneLoader->updateUniformBuffer(currentImage, gameStatus, cameraController);
@@ -98,6 +102,14 @@ void Game::localCleanup() {
 }
 
 void Game::pipelinesAndDescriptorSetsCleanup() {
+    // the Starter breaks if several old versions of a buffer expire in the same frame, e.g. after a resize
+    if (auto it = namedCommandBuffers.find("shadows"); it != namedCommandBuffers.end()) {
+        for (auto *old : it->second.old) {
+            clearNamedCommandBuffer(old);
+        }
+        it->second.old.clear();
+    }
+
     sceneLoader->pipelinesAndDescriptorSetsCleanup();
     hudManager->pipelinesAndDescriptorSetsCleanup();
 }
