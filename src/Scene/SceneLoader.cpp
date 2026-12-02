@@ -237,6 +237,7 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         exit(-1);
     }
     animations.init(*scene.As[scene.AsIds.at("interactions")]);
+    //armsAnims.init(*scene.As[scene.AsIds.at("arms_animations")]);
 
     buildLightmapLayout();
     staticLightMapper.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv",
@@ -318,6 +319,8 @@ AnimTrack *SceneLoader::getAnimation(const std::string &name) {
 
     return track;
 }
+
+Animations *SceneLoader::getArmsAnimations() { return &armsAnims; }
 
 void SceneLoader::refreshColliders() { scene.refreshColliderVisualizer(); }
 

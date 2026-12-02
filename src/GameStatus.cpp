@@ -1,7 +1,7 @@
 #include "GameStatus.hpp"
+#include "AnimationController.hpp"
 #include "Scene/SceneLoader.hpp"
 #include "Door.hpp"
-#include "InstanceAnimation.hpp"
 #include "modules/Scene.hpp"
 #include <algorithm>
 #include <iostream>
@@ -61,13 +61,13 @@ void GameStatus::loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader) 
             continue;
         }
 
-        std::unique_ptr<InstanceAnimation> anim;
+        std::unique_ptr<AnimationController> anim;
         if (d.contains("animation")) {
             auto anim_name = d.at("animation").get<std::string>();
-            anim = std::make_unique<InstanceAnimation>(*inst_it, sceneLoader->getAnimation(anim_name));
+            anim = std::make_unique<AnimationController>(*inst_it);
+            anim->addClip(anim_name, sceneLoader->getAnimation(anim_name));
             if (id == "door_1_4") {
-                anim->solidWhileMoving = true;
-                anim->movingScale = glm::vec3(0.9f, 1.0f, 1.0f);
+                anim->activeScale = glm::vec3(0.9f, 1.0f, 1.0f);
             }
         }
 

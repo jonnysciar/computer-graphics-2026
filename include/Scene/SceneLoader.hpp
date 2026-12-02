@@ -23,6 +23,7 @@ class SceneLoader {
 
     Scene scene;
     Animations animations;
+    Animations armsAnims;
 
     std::vector<VertexDescriptorRef> vdrs;
     std::vector<TechniqueRef> prs;
@@ -71,6 +72,8 @@ class SceneLoader {
     CollisionDetector *getCollisionDetector() const;
 
     AnimTrack *getAnimation(const std::string &name);
+
+    Animations *getArmsAnimations();
 
     void refreshColliders();
 
