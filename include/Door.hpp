@@ -1,6 +1,6 @@
 #pragma once
 
-#include "InstanceAnimation.hpp"
+#include "AnimationController.hpp"
 #include <memory>
 #include <utility>
 #include <vulkan/vulkan.h>
@@ -13,12 +13,12 @@ class Door {
     bool isLocked;
     bool isOpen;
     float openRotation;
-    std::unique_ptr<InstanceAnimation> animation;
+    std::unique_ptr<AnimationController> animation;
 
   public:
     Door() = default;
     Door(Instance *instance, bool islocked, bool isopen, float openRotation,
-         std::unique_ptr<InstanceAnimation> animation)
+         std::unique_ptr<AnimationController> animation)
         : instance(instance), isLocked(islocked), isOpen(isopen), openRotation(openRotation),
           animation(std::move(animation)) {};
 
@@ -48,7 +48,7 @@ class Door {
         }
 
         if (animation != nullptr) {
-            animation->toggle();
+            animation->play();
             return false;
         }
 
