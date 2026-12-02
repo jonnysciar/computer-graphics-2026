@@ -235,8 +235,8 @@ void HudManager::buildUI(GameStatus &gs) {
         std::snprintf(str, sizeof(str), "Change shading (%s)", Settings::shadingString(gs.getShading()).data());
 
         hudText->addText("menu", {"Settings", glm::vec4(0.0f, -0.45f, 5.0f, 1.0f)});
-        hudText->addText("settings_fps", {"Enable FPS counter   ", glm::vec4(-0.8f, -0.25f, 3.0f, 0.0f)});
-        hudText->addText("settings_shadows", {"Enable Shadows       ", glm::vec4(-0.8f, -0.05f, 3.0f, 0.0f)});
+        hudText->addText("settings_fps", {"Enable FPS counter", glm::vec4(-0.8f, -0.25f, 3.0f, 0.0f)});
+        hudText->addText("settings_shadows", {"Enable Shadows", glm::vec4(-0.8f, 0.05f, 3.0f, 0.0f)});
         hudText->addText("settings_shading", {str, glm::vec4(-0.8f, 0.36f, 2.3f, 0.0f)});
         break;
     case GameStatus::State::END:

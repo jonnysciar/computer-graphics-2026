@@ -154,7 +154,7 @@
       "name": "z_toggle_fps",
       "pos": {
         "x": 0.5,
-        "y": -0.20
+        "y": -0.2
       },
       "scale": 3.0,
       "visible": false,
@@ -173,7 +173,7 @@
       "name": "z_toggle_shadows",
       "pos": {
         "x": 0.5,
-        "y": 0.0
+        "y": 0.1
       },
       "scale": 3.0,
       "visible": false,

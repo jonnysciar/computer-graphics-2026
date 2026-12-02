@@ -239,7 +239,7 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
                                     "shaders/lightmap_bake.frag.spv", 2048, 2048);
 
     ShadowMapperParams bp2;
-    bp2.resolution = 512;
+    bp2.resolution = 256;
     shadowMapper.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
     shadowMapper.attachScene(&scene, [](const Instance &in) {
         return !in.id->starts_with("flame"); // static casters only; adapt the ids

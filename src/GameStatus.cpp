@@ -75,6 +75,7 @@ void GameStatus::onEvent(Key key) {
         break;
     case GLFW_KEY_R:
         lightMapPending = true;
+        shadowMapPending = true;
         break;
     default:
         break;
