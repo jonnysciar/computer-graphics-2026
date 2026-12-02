@@ -55,9 +55,6 @@ void Game::localInit() {
 void Game::pipelinesAndDescriptorSetsInit() {
     sceneLoader->pipelinesAndDescriptorSetsInit();
     hudManager->pipelinesAndDescriptorSetsInit();
-
-    // the shadow casters' descriptor sets are recreated: their uniforms must be written again
-    gameStatus.shadowsDirty = true;
 }
 
 // Here is where you update the uniforms.
@@ -78,16 +75,16 @@ void Game::updateUniformBuffer(uint32_t currentImage) {
     hudManager->updateUniformBuffer(currentImage, gameStatus, deltaT);
 }
 
-// The shadow maps are kept between frames: they are rendered again only in the frame after the geometry changed
+// The shadow maps are kept between frames: with shadows on, only those changed by a moved object are rendered again
 void Game::updateShadows(uint32_t currentImage) {
     // e.g. a door opened or a key picked up; switching a torch on or off does not change the shadow maps
-    if (sceneLoader->geometryChanged())
-        gameStatus.shadowsDirty = true;
+    sceneLoader->updateMovedInstances();
 
-    if (gameStatus.shadowsDirty) {
+    const bool full = gameStatus.shadowsDirty;
+    if (full || (gameStatus.settings.shadows && sceneLoader->shadowsOutdated())) {
         gameStatus.shadowsDirty = false;
         shadowPassQueued = true;
-        sceneLoader->prepareShadowPass(currentImage, gameStatus);
+        sceneLoader->prepareShadowPass(currentImage, gameStatus, full);
         submitCommandBuffer("shadows", -1, populateShadowCommandBufferAccess, this);
     } else if (shadowPassQueued) {
         // re-submitted empty: the Starter's removeBuffer() would leave a null buffer that drawFrame dereferences

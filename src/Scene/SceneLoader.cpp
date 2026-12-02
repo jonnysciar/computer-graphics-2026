@@ -193,7 +193,7 @@ void SceneLoader::generalUpdateUB(int currentImage, GameStatus &gameStatus, Came
     }
 }
 
-void SceneLoader::prepareShadowPass(int currentImage, GameStatus &gameStatus) {
+void SceneLoader::prepareShadowPass(int currentImage, GameStatus &gameStatus, bool full) {
     // a torch only draws the objects of its own room and of the rooms next to it
     std::vector<std::vector<int>> torchRooms;
     for (const auto &t : gameStatus.torches) {
@@ -219,12 +219,13 @@ void SceneLoader::prepareShadowPass(int currentImage, GameStatus &gameStatus) {
     };
 
     for (auto &sm : smMap | std::views::values) {
+        sm.selectLayers(full);
         sm.selectCasters(isCaster);
 
         // light k of the shadow maps is always torch k, whatever GUBO slot it takes
-        std::vector<glm::vec4> lightPos(sm.getLightCount(), glm::vec4(0.0f, -1000.0f, 0.0f, 1.0f));
+        std::vector<glm::vec4> lightPos(sm.getLightCount(), glm::vec4(0.0f, -1000.0f, 0.0f, 0.0f));
         for (std::size_t k = 0; k < lightPos.size() && k < gameStatus.torches.size(); k++) {
-            lightPos[k] = glm::vec4(gameStatus.torches[k].pos, 1.0f);
+            lightPos[k] = glm::vec4(gameStatus.torches[k].pos, gameStatus.torches[k].reach());
         }
         sm.updateUniformBuffer(currentImage, lightPos);
     }
@@ -314,19 +315,35 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
 
     computeRoomBounds();
     std::ranges::transform(instances, std::back_inserter(lastWm), [](const Instance *inst) { return inst->Wm; });
+    std::ranges::transform(instances, std::back_inserter(lastBox),
+                           [](const Instance *inst) { return inst->C ? inst->C->getExtents() : AABBextents{}; });
 
     rp.init(this->bp);
 }
 
-bool SceneLoader::geometryChanged() {
-    bool changed = false;
+void SceneLoader::updateMovedInstances() {
     for (std::size_t i = 0; i < instances.size(); i++) {
-        if (instances[i]->Wm != lastWm[i]) {
-            lastWm[i] = instances[i]->Wm;
-            changed = true;
+        if (instances[i]->Wm == lastWm[i])
+            continue;
+
+        lastWm[i] = instances[i]->Wm;
+        const AABBextents oldBox = lastBox[i];
+        if (instances[i]->C)
+            lastBox[i] = instances[i]->C->getExtents();
+
+        for (auto &sm : smMap | std::views::values) {
+            if (instances[i]->C) {
+                sm.markDirty(oldBox); // the shadow left behind
+                sm.markDirty(lastBox[i]);
+            } else {
+                sm.markAllDirty();
+            }
         }
     }
-    return changed;
+}
+
+bool SceneLoader::shadowsOutdated() const {
+    return std::ranges::any_of(smMap | std::views::values, [](const auto &sm) { return sm.hasDirty(); });
 }
 
 std::vector<int> SceneLoader::roomsOf(const Instance &instance) const {

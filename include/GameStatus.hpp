@@ -33,6 +33,9 @@ struct Torch {
         float maxC = glm::max(color.r, glm::max(color.g, color.b));
         return g * std::pow(maxC / CUTOFF, 1.0f / BETA);
     }
+
+    // distance beyond which scene.frag skips the torch (it compares radius() with the squared distance)
+    float reach() { return std::sqrt(radius()); }
 };
 
 class GameStatus : public Listener<Key> {
@@ -41,7 +44,7 @@ class GameStatus : public Listener<Key> {
     Settings settings{};
     std::vector<Torch> torches;
 
-    // the shadow maps must be rendered again (start, window resize, an object moved)
+    // every shadow map must be rendered (start)
     bool shadowsDirty = true;
 
     // room the player is in (0 = not known yet), updated by SceneLoader

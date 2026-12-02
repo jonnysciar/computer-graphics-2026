@@ -3,6 +3,7 @@
 #include "CameraController.hpp"
 #include "uniform_buffers.hpp"
 
+#include <algorithm>
 #include <functional>
 #include <stdexcept>
 #include <vector>
@@ -46,6 +47,7 @@ class ShadowMapper {
         if (prm.lightCount < 1 || prm.lightCount > NUM_LIGHTS)
             throw std::runtime_error("ShadowMapper: lightCount must be in [1, NUM_LIGHTS]");
         layerCount = prm.lightCount * 6;
+        dirty.assign(layerCount, false);
 
         depthFormat = pickDepthFormat(); // also sets linearCompare
         createShadowImages();
@@ -103,6 +105,7 @@ class ShadowMapper {
     // ------------------------------------------------ updateUniformBuffer
     // Call before rendering the shadow maps with the world-space position of every shadow-casting
     // light (light i here = shadow layers 6i..6i+5, matched in the GUBO by lightParams.w).
+    // The w of each position is the reach of the light.
     void updateUniformBuffer(int currentImage, const std::vector<glm::vec4> &lightPos) {
         if (lightPos.size() != prm.lightCount)
             throw std::runtime_error("ShadowMapper: updateUniformBuffer needs one position per light");
@@ -113,11 +116,40 @@ class ShadowMapper {
         for (uint32_t i = 0; i < prm.lightCount; i++)
             u.lightPos[i] = lightPos[i];
 
+        lights = lightPos;
+
         // current world matrix of every caster (Instance::Wm)
         for (auto &c : casters) {
+            if (c.inst->C)
+                c.box = c.inst->C->getExtents();
             u.model = c.inst->Wm;
             c.ds.map(currentImage, &u, 0);
         }
+    }
+
+    // ------------------------------------------------ layer selection
+    // The layers that see the box must be rendered again
+    void markDirty(const AABBextents &box) {
+        if (lights.empty())
+            return; // the first pass renders every layer
+
+        for (uint32_t layer = 0; layer < layerCount; layer++)
+            if (faceSees(layer, box))
+                dirty[layer] = true;
+    }
+
+    void markAllDirty() { dirty.assign(layerCount, true); }
+
+    bool hasDirty() const { return std::ranges::find(dirty, true) != dirty.end(); }
+
+    // Chooses the layers of the next pass: the dirty ones, or all of them if full.
+    // The first pass must be full, because it sets the layout of every layer.
+    void selectLayers(bool full) {
+        layers.clear();
+        for (uint32_t layer = 0; layer < layerCount; layer++)
+            if (full || dirty[layer])
+                layers.push_back(layer);
+        dirty.assign(layerCount, false);
     }
 
     // ------------------------------------------------ caster selection
@@ -125,36 +157,43 @@ class ShadowMapper {
     using LightCasterFilter = std::function<bool(uint32_t light, const Instance &)>;
 
     // Chooses the casters drawn for each light (until called, every light draws every caster).
-    // Call before recording the command buffer.
+    // Call after selectLayers() and before recording the command buffer.
     void selectCasters(const LightCasterFilter &filter) {
         lightCasters.assign(prm.lightCount, {});
-        for (uint32_t l = 0; l < prm.lightCount; l++)
+        for (uint32_t l = 0; l < prm.lightCount; l++) {
+            if (std::ranges::none_of(layers, [l](uint32_t layer) { return layer / 6 == l; }))
+                continue;
+
             for (uint32_t c = 0; c < casters.size(); c++)
                 if (filter(l, *casters[c].inst))
                     lightCasters[l].push_back(c);
+        }
     }
 
     // ------------------------------------------------ command buffer
     // Record the shadow pass. Call BEFORE RP.begin(...) of your main pass,
     // inside the same command buffer (or in a command buffer with a lower order).
     void populateCommandBuffer(VkCommandBuffer cb, int currentImage) {
-        auto draw = [&](Caster &c) {
+        auto draw = [&](uint32_t layer, Caster &c) {
+            if (c.inst->C && !faceSees(layer, c.box))
+                return;
+
             c.ds.bind(cb, pipeline, 0, currentImage);
             c.model->bind(cb);
             vkCmdDrawIndexed(cb, static_cast<uint32_t>(c.model->indices.size()), 1, 0, 0, 0);
         };
 
-        for (uint32_t layer = 0; layer < layerCount; layer++) {
+        for (uint32_t layer : layers) {
             renderPass.begin(cb, layer); // framebuffer #layer renders into shadow layer #layer
 
             pipeline.bind(cb);
             vkCmdPushConstants(cb, pipeline.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(uint32_t), &layer);
             if (lightCasters.empty()) {
                 for (auto &c : casters)
-                    draw(c);
+                    draw(layer, c);
             } else {
                 for (uint32_t c : lightCasters[layer / 6])
-                    draw(casters[c]);
+                    draw(layer, casters[c]);
             }
 
             renderPass.end(cb);
@@ -196,11 +235,16 @@ class ShadowMapper {
     struct Caster {
         Instance *inst = nullptr;
         Model *model = nullptr;
-        DescriptorSet ds; // model matrix + light data, one UBO per swap-chain image
+        DescriptorSet ds;  // model matrix + light data, one UBO per swap-chain image
+        AABBextents box{}; // world-space bounds at the last pass
     };
     Scene *scene = nullptr;
     std::vector<Caster> casters;
     std::vector<std::vector<uint32_t>> lightCasters; // casters drawn by each light (indices in casters)
+
+    std::vector<glm::vec4> lights; // xyz = position, w = reach
+    std::vector<bool> dirty;       // layers whose content is out of date
+    std::vector<uint32_t> layers;  // layers rendered by the next pass
 
     BaseProject *BP = nullptr;
     VkDevice device = VK_NULL_HANDLE;
@@ -221,6 +265,39 @@ class ShadowMapper {
     DescriptorSetLayout DSLshadow;
     Pipeline pipeline;
     RenderPass renderPass{};
+
+    // Covers the normal offset and the bias of the shadow lookup in scene.frag
+    static constexpr float ReachMargin = 1.0f;
+
+    // False only if the box cannot change the shadows stored in the layer: it is out of the
+    // frustum of the face or of the reach of the light.
+    bool faceSees(uint32_t layer, const AABBextents &box) const {
+        // Keep in sync with the cube face basis in shadow.vert
+        static const glm::vec3 R[6] = {{0, 0, -1}, {0, 0, 1}, {1, 0, 0}, {1, 0, 0}, {1, 0, 0}, {-1, 0, 0}};
+        static const glm::vec3 U[6] = {{0, -1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}, {0, -1, 0}};
+        static const glm::vec3 F[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+
+        const glm::vec4 &light = lights[layer / 6];
+        const glm::vec3 boxMin(box.xMin, box.yMin, box.zMin);
+        const glm::vec3 boxMax(box.xMax, box.yMax, box.zMax);
+        const glm::vec3 center = (boxMin + boxMax) * 0.5f - glm::vec3(light);
+        const glm::vec3 half = (boxMax - boxMin) * 0.5f;
+
+        const glm::vec3 closest = glm::max(glm::abs(center) - half, glm::vec3(0.0f));
+        const float reach = light.w + ReachMargin;
+        if (glm::dot(closest, closest) > reach * reach)
+            return false;
+
+        const uint32_t face = layer % 6;
+        const float s = 1.0f - 2.0f * GuardTexels / (float)prm.resolution;
+        auto farthest = [&](const glm::vec3 &n) { return glm::dot(n, center) + glm::dot(glm::abs(n), half); };
+
+        if (farthest(F[face]) < prm.nearPlane || -farthest(-F[face]) > prm.farPlane)
+            return false;
+
+        return farthest(F[face] - s * R[face]) >= 0.0f && farthest(F[face] + s * R[face]) >= 0.0f &&
+               farthest(F[face] - s * U[face]) >= 0.0f && farthest(F[face] + s * U[face]) >= 0.0f;
+    }
 
     // ---- Vulkan helpers (BaseProject's are protected) -----------------------
     uint32_t findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags props) {

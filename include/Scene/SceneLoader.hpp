@@ -34,8 +34,9 @@ class SceneLoader {
     // footprint of each room, from the colliders of its walls and roof
     std::map<int, AABBextents> roomBounds;
 
-    // world matrix of each instance at the last check, to detect the objects that moved
+    // world matrix and bounds of each instance at the last check, to detect the objects that moved
     std::vector<glm::mat4> lastWm;
+    std::vector<AABBextents> lastBox;
 
     static std::vector<PipelineAndTexturesDefs> generateTextureDef(std::string_view tech_name,
                                                                    std::vector<Pipeline> &pipelines, int numTextures);
@@ -65,11 +66,14 @@ class SceneLoader {
 
     void updateUniformBuffer(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
 
-    // True if an object moved since the last call
-    bool geometryChanged();
+    // Marks the shadow maps changed by the objects that moved since the last call
+    void updateMovedInstances();
 
-    // Chooses the shadow casters of each torch and writes the uniforms of the shadow pass
-    void prepareShadowPass(int currentImage, GameStatus &gameStatus);
+    // True if some shadow maps must be rendered again
+    bool shadowsOutdated() const;
+
+    // Chooses the shadow maps to render (all of them if full), the casters of each torch and writes the uniforms
+    void prepareShadowPass(int currentImage, GameStatus &gameStatus, bool full);
 
     const std::vector<Instance *> &getInstances();
 
