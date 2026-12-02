@@ -17,9 +17,6 @@ class Game : public BaseProject {
     CameraController cameraController;
     GameStatus gameStatus;
 
-    // true only in the frame whose "shadows" command buffer renders the shadow maps
-    bool shadowPassQueued = false;
-
     // What to do when the window changes size
     void onWindowResize(int w, int h) override;
 
