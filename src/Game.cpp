@@ -100,7 +100,7 @@ void Game::setWindowParameters() {
     // window size, titile and initial background
     windowWidth = 800;
     windowHeight = 600;
-    windowTitle = "The Hunted Castle";
+    windowTitle = "The Haunted Castle";
     windowResizable = GLFW_TRUE;
 }
 

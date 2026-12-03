@@ -212,7 +212,7 @@ void HudManager::buildUI(GameStatus &gs) {
         elements.at("menu").visible = true;
         hudText->addText("menu", {"Find the three keys", glm::vec4(0.0f, -0.40f, 4.0f, 1.0f)});
         hudText->addText("menu_2", {"and free your way out", glm::vec4(0.0f, -0.25f, 4.0f, 1.0f)});
-        hudText->addText("menu_3", {"of this Hunted Castle!", glm::vec4(0.0f, -0.10f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"of this Haunted Castle!", glm::vec4(0.0f, -0.10f, 4.0f, 1.0f)});
         elements.at("z_continue").visible = true;
     case GameStatus::State::GAME:
         break;
@@ -255,8 +255,8 @@ void HudManager::buildUI(GameStatus &gs) {
         elements.at("prompt").visible = false;
         elements.at("z_exit").visible = true;
         hudText->addText("menu", {"CONGRATULATIONS!", glm::vec4(0.0f, -0.45f, 5.0f, 1.0f)});
-        hudText->addText("menu_2", {"You completed the ", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
-        hudText->addText("menu_3", {"Hunted Castle Game!", glm::vec4(0.0f, 0.0f, 5.0f, 1.0f)});
+        hudText->addText("menu_2", {"You completed the", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"Haunted Castle Game!", glm::vec4(0.0f, 0.0f, 5.0f, 1.0f)});
         break;
     default:
         break;
