@@ -14,6 +14,7 @@ layout(set = 0, binding = 0) uniform BakeUniforms {
 } ubo;
 
 layout(set = 0, binding = 1) uniform sampler2DArrayShadow shadowMaps;
+layout(set = 0, binding = 2) uniform sampler2DArrayShadow doorShadowMaps;
 
 layout(location = 0) in vec3 fragPos;
 layout(location = 1) in vec3 fragNorm;
@@ -89,7 +90,8 @@ float computeShadow(vec3 fragPos, int li, vec3 lPos, vec3 Ng, vec3 L, float Ndot
     float ref = SHADOW_A + SHADOW_B / zf;
 
     vec2 uv = uvScale * vec2(sc, tc) / ma + 0.5;
-    return texture(shadowMaps, vec4(uv, float(li * 6 + face), ref));
+    return texture(shadowMaps, vec4(uv, float(li * 6 + face), ref)) *
+           texture(doorShadowMaps, vec4(uv, float(li * 6 + face), ref));
 }
 
 void main() {
