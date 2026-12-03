@@ -80,6 +80,20 @@
       "type": 1
     },
     {
+      "frames": ["continue_button", "continue_button_hover", "continue_button_pressed"],
+      "currentFrame": 0,
+      "name": "z_continue",
+      "pos": {
+        "x": 0.0,
+        "y": 0.4
+      },
+      "scale": 4.0,
+      "visible": false,
+      "centered": true,
+      "interactable": true,
+      "type": 1
+    },
+    {
       "frames": [
         "settings_button",
         "settings_button_hover",

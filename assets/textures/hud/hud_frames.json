@@ -576,6 +576,81 @@
       }
     },
     {
+      "filename": "continue_button",
+      "frame": {
+        "x": 1024,
+        "y": 2858,
+        "w": 512,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 170
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "filename": "continue_button_hover",
+      "frame": {
+        "x": 1024,
+        "y": 3028,
+        "w": 512,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 170
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "filename": "continue_button_pressed",
+      "frame": {
+        "x": 1024,
+        "y": 3198,
+        "w": 512,
+        "h": 170
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 170
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 170
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
       "filename": "resume_button",
       "frame": {
         "x": 1280,

@@ -134,6 +134,8 @@ void HudElement::onEvent(GameStatus &gs, MouseState ms) {
 namespace HudHelper {
 void playResumeButtonHandler(HudElement *self, GameStatus &gs) { gs.setState(GameStatus::State::GAME); }
 
+void goToIntroductioHandler(HudElement *self, GameStatus &gs) { gs.setState(GameStatus::State::INTRO); }
+
 void settingsButtonHandler(HudElement *self, GameStatus &gs) { gs.setState(GameStatus::State::SETTINGS); }
 
 void exitButtonHandler(HudElement *self, GameStatus &gs) { std::exit(EXIT_SUCCESS); }

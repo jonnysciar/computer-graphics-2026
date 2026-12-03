@@ -60,6 +60,7 @@ class HudElement : public Listener<GameStatus &, MouseState> {
 
 namespace HudHelper {
 void playResumeButtonHandler(HudElement *self, GameStatus &gs);
+void goToIntroductioHandler(HudElement *self, GameStatus &gs);
 void settingsButtonHandler(HudElement *self, GameStatus &gs);
 void exitButtonHandler(HudElement *self, GameStatus &gs);
 void fpsToggleHandler(HudElement *self, GameStatus &gs);
