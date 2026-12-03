@@ -35,9 +35,11 @@ class SceneLoader {
 
     StaticLightMapper staticLightMapper;
     ShadowMapper shadowMapper;
+    ShadowMapper doorShadowMapper;
     std::unordered_map<const Instance *, StaticLightMapper::LightmapInfo> lmInfo;
     std::vector<glm::vec4> lightPos;
     bool renderShadows;
+    bool firstShadows{true};
 
     // world matrix and bounds of each instance at the last check, to detect the objects that moved
     std::vector<glm::mat4> lastWm;

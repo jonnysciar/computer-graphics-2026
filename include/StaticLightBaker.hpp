@@ -116,7 +116,8 @@ class StaticLightMapper {
 
         dsl.init(this->bp,
                  {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(BakeUniforms), 1},
-                  {1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 1}});
+                  {1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, 1},
+                  {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 1, 1}});
 
         VkPushConstantRange pcRange{};
         pcRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
@@ -128,9 +129,9 @@ class StaticLightMapper {
     }
 
     // Resize-safe, called from pipelinesAndDescriptorSetsInit()
-    void pipelinesAndDescriptorSetsInit(VkDescriptorImageInfo shadowInfo) {
+    void pipelinesAndDescriptorSetsInit(VkDescriptorImageInfo shadowInfo, VkDescriptorImageInfo doorShadowInfo) {
         p.create(&rp);
-        ds.init(this->bp, &dsl, {shadowInfo}); // linkSize 0 -> VaSs[0]
+        ds.init(this->bp, &dsl, {shadowInfo, doorShadowInfo}); // linkSize 0 -> VaSs[0]
     }
 
     // Counterpart, called from pipelinesAndDescriptorSetsCleanup()
@@ -148,13 +149,15 @@ class StaticLightMapper {
     }
 
     void record(VkCommandBuffer cmd, int img, Scene &scene, const std::vector<Instance *> &instances,
-                const std::unordered_map<const Instance *, LightmapInfo> &lmInfo, ShadowMapper &sm, bool renderShadows,
-                const std::vector<glm::vec4> &lightPos) {
+                const std::unordered_map<const Instance *, LightmapInfo> &lmInfo,
+                std::vector<std::pair<ShadowMapper &, bool>> &sms, const std::vector<glm::vec4> &lightPos) {
         // Per-image UBOs: this image's previous use has already finished (drawFrame waits its fence)
         ds.map(img, &lightData, 0);
-        if (renderShadows) {
-            sm.updateUniformBuffer(img, lightPos);
-            sm.populateCommandBuffer(cmd, img);
+        for (auto &[sm, renderShadows] : sms) {
+            if (renderShadows) {
+                sm.updateUniformBuffer(img, lightPos);
+                sm.populateCommandBuffer(cmd, img);
+            }
         }
 
         rp.begin(cmd, 0); // the baker's render pass has a single framebuffer

@@ -3,6 +3,7 @@
 #include "CameraController.hpp"
 #include "GameStatus.hpp"
 #include "Player.hpp"
+#include "ShadowMapper.hpp"
 #include "StaticLightBaker.hpp"
 #include "modules/Animations.hpp"
 #include "modules/Scene.hpp"
@@ -97,8 +98,8 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
             {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(UniformBufferObject), 1},
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(GlobalUniformBufferObject), 1},
              {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures},
-             {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 5, 1},
-             {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 6, 1}});
+             {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, numTextures, 1},
+             {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, numTextures + 1, 1}});
 
     } else if (tech_name == "Ghost") {
         dsl.init(
@@ -289,8 +290,11 @@ void SceneLoader::computeRoomBounds() {
 
 void SceneLoader::staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p) {
     auto *self = static_cast<SceneLoader *>(p);
-    self->staticLightMapper.record(cb, img, self->scene, self->collectGeneralInstances(), self->lmInfo,
-                                   self->shadowMapper, self->renderShadows, self->lightPos);
+    std::vector<std::pair<ShadowMapper &, bool>> sms = {{self->shadowMapper, self->firstShadows},
+                                                        {self->doorShadowMapper, self->renderShadows}};
+    self->firstShadows = false;
+    self->staticLightMapper.record(cb, img, self->scene, self->collectGeneralInstances(), self->lmInfo, sms,
+                                   self->lightPos);
 }
 
 void SceneLoader::staticLightMapSubmitPlaceholder(VkCommandBuffer, int, void *) {}
@@ -337,9 +341,10 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
     ShadowMapperParams bp2;
     bp2.resolution = 256;
     shadowMapper.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
-    shadowMapper.attachScene(&scene, [](const Instance &in) {
-        return !in.id->starts_with("flame"); // static casters only; adapt the ids
-    });
+    shadowMapper.attachScene(
+        &scene, [](const Instance &in) { return !in.id->starts_with("flame") && !in.id->starts_with("door"); });
+    doorShadowMapper.init(this->bp, &vdMap.at("VD"), dev, physicalDev, bp2);
+    doorShadowMapper.attachScene(&scene, [](const Instance &in) { return in.id->starts_with("door"); });
 
     collisionDetector = std::make_unique<CollisionDetector>();
     for (int ti = 0; ti < scene.TechniqueInstanceCount; ti++) {
@@ -375,7 +380,9 @@ void SceneLoader::pipelinesAndDescriptorSetsInit() {
     }
 
     shadowMapper.pipelinesAndDescriptorSetsInit();
-    staticLightMapper.pipelinesAndDescriptorSetsInit(shadowMapper.getViewAndSampler());
+    doorShadowMapper.pipelinesAndDescriptorSetsInit();
+    staticLightMapper.pipelinesAndDescriptorSetsInit(shadowMapper.getViewAndSampler(),
+                                                     doorShadowMapper.getViewAndSampler());
 
     scene.TechniqueIds["General"]->PT[0].texDefs[0][5].info = staticLightMapper.getLightmapDescriptorInfo();
     scene.TechniqueIds["General"]->PT[0].texDefs[0][6].info = staticLightMapper.getLightDirDescriptorInfo();
@@ -434,6 +441,7 @@ void SceneLoader::cleanUp() {
     }
 
     shadowMapper.localCleanup();
+    doorShadowMapper.localCleanup();
     staticLightMapper.localCleanup();
 
     animations.cleanup();
@@ -452,6 +460,7 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
 
     staticLightMapper.pipelinesAndDescriptorSetsCleanup();
     shadowMapper.pipelinesAndDescriptorSetsCleanup();
+    doorShadowMapper.pipelinesAndDescriptorSetsCleanup();
 
     scene.pipelinesAndDescriptorSetsCleanup();
     rp.cleanup();
