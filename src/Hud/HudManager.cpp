@@ -49,10 +49,11 @@ HudManager::HudManager(BaseProject *basep, int w, int h) : bp(basep) {
     nlohmann::json hud_elements = nlohmann::json::parse(ifs);
     parseHudElements(hud_elements);
 
-    elements.at("z_play").callback = HudHelper::playResumeButtonHandler;
+    elements.at("z_play").callback = HudHelper::goToIntroductioHandler;
     elements.at("z_resume").callback = HudHelper::playResumeButtonHandler;
     elements.at("z_settings").callback = HudHelper::settingsButtonHandler;
     elements.at("z_exit").callback = HudHelper::exitButtonHandler;
+    elements.at("z_continue").callback = HudHelper::playResumeButtonHandler;
 
     elements.at("z_toggle_fps").callback = HudHelper::fpsToggleHandler;
     elements.at("z_toggle_shadows").callback = HudHelper::shadowsToggleHandler;
@@ -184,6 +185,7 @@ void HudManager::buildUI(GameStatus &gs) {
     elements.at("z_exit").visible = false;
     elements.at("z_resume").visible = false;
     elements.at("z_back").visible = false;
+    elements.at("z_continue").visible = false;
 
     // Toggles
     elements.at("z_toggle_fps").visible = false;
@@ -191,6 +193,8 @@ void HudManager::buildUI(GameStatus &gs) {
     elements.at("z_toggle_shading").visible = false;
 
     hudText->removeText("menu");
+    hudText->removeText("menu_2");
+    hudText->removeText("menu_3");
     hudText->removeText("settings_fps");
     hudText->removeText("settings_shadows");
     hudText->removeText("settings_shading");
@@ -204,6 +208,12 @@ void HudManager::buildUI(GameStatus &gs) {
         elements.at("z_exit").visible = true;
         hudText->addText("menu", {"Welcome to Haunted Castle!", glm::vec4(0.0f, -0.45f, 4.0f, 1.0f)});
         break;
+    case GameStatus::State::INTRO:
+        elements.at("menu").visible = true;
+        hudText->addText("menu", {"Find the three keys", glm::vec4(0.0f, -0.40f, 4.0f, 1.0f)});
+        hudText->addText("menu_2", {"and free your way out", glm::vec4(0.0f, -0.25f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"of this Hunted Castle!", glm::vec4(0.0f, -0.10f, 4.0f, 1.0f)});
+        elements.at("z_continue").visible = true;
     case GameStatus::State::GAME:
         break;
     case GameStatus::State::PAUSE:
