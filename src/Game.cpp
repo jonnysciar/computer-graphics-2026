@@ -33,6 +33,7 @@ void Game::localInit() {
 
     gameStatus.loadLights("assets/models/lights.json");
     gameStatus.loadDoors("assets/models/doors.json", sceneLoader.get());
+    gameStatus.loadGhost(sceneLoader.get());
     sceneLoader->setLights(gameStatus);
 
     sceneHandlers.push_back(std::make_unique<Room1Handler>(sceneLoader.get(), hudManager.get(), gameStatus));

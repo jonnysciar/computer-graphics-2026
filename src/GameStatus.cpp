@@ -4,6 +4,7 @@
 #include "Door.hpp"
 #include "modules/Scene.hpp"
 #include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <optional>
 #include <ranges>
@@ -76,6 +77,33 @@ void GameStatus::loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader) 
     }
 }
 
+void GameStatus::loadGhost(SceneLoader *sceneLoader) {
+    const auto &instances = sceneLoader->getInstances();
+    auto ghostIt = std::ranges::find_if(instances, [](const Instance *inst) { return *inst->id == "ghost_7"; });
+    Animations *animations = sceneLoader->getGhostAnimations();
+    if (ghostIt == instances.end() || animations == nullptr)
+        return;
+
+    GhostMap map;
+    for (const auto &[room, box] : sceneLoader->getRoomBounds()) {
+        map.rooms[room] = {glm::vec2(box.xMin, box.zMin), glm::vec2(box.xMax, box.zMax)};
+    }
+
+    // "door_<a>_<b>" joins rooms a and b ("o" is outside); the doors are still closed, so their colliders fill
+    // the doorways
+    for (const Instance *inst : instances) {
+        const std::string &id = *inst->id;
+        if (!id.starts_with("door_") || id.size() < 8 || !std::isdigit(id[5]) || !std::isdigit(id[7]) || !inst->C)
+            continue;
+
+        const AABBextents box = inst->C->getExtents();
+        map.doorways.push_back(
+            {id[5] - '0', id[7] - '0', glm::vec2((box.xMin + box.xMax) * 0.5f, (box.zMin + box.zMax) * 0.5f)});
+    }
+
+    ghost = std::make_unique<Ghost>(*ghostIt, animations, std::move(map));
+}
+
 void GameStatus::onEvent(Key key) {
     switch (key.glfw_key) {
     case GLFW_KEY_ESCAPE:
@@ -115,6 +143,10 @@ void GameStatus::toggleDoor(const std::string &id) {
         this->lightMapPending = true;
         this->shadowMapPending = true;
     }
+
+    // opening the door of Room7 wakes the ghost up
+    if (id == "door_6_7" && ghost && doors.at(id).getIsOpen())
+        ghost->activate();
 }
 
 void GameStatus::setLockDoor(const std::string &id, bool isLocked) { doors.at(id).setIsLocked(isLocked); }
@@ -137,6 +169,8 @@ std::optional<const Torch *> GameStatus::getTorch(std::string_view id) {
 
     return &(*it);
 }
+
+const Ghost *GameStatus::getGhost() const { return ghost.get(); }
 
 GameStatus::State GameStatus::getState() const { return state; }
 
@@ -170,4 +204,8 @@ void GameStatus::updateAnimations(float deltaT) {
         this->lightMapPending = true;
         this->shadowMapPending = true;
     }
+
+    // the ghost is not in the light map: moving it does not bake it again
+    if (ghost && state == State::GAME)
+        ghost->update(deltaT, player.pos);
 }

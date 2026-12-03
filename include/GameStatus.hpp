@@ -3,6 +3,7 @@
 #include "Listener/Listener.hpp"
 #include "Player.hpp"
 #include "Door.hpp"
+#include "Ghost.hpp"
 #include <optional>
 
 class SceneLoader;
@@ -43,6 +44,8 @@ class GameStatus : public Listener<Key> {
 
     void loadLights(std::string_view jsonFile);
     void loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader);
+    // Call after loadDoors; without the ghost_7 instance there is no ghost
+    void loadGhost(SceneLoader *sceneLoader);
     void onEvent(Key key) override;
 
     Player &getPlayer();
@@ -52,6 +55,7 @@ class GameStatus : public Listener<Key> {
     const std::vector<Torch> &getTorches();
     void toggleLight(const std::string &id);
     std::optional<const Torch *> getTorch(std::string_view id);
+    const Ghost *getGhost() const;
 
     State getState() const;
     void setState(State newState);
@@ -73,6 +77,7 @@ class GameStatus : public Listener<Key> {
     Settings settings{};
     std::vector<Torch> torches;
     std::map<std::string, Door> doors;
+    std::unique_ptr<Ghost> ghost;
 
     State state{State::START};
 };
