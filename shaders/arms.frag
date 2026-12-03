@@ -6,12 +6,14 @@ layout(location = 1) in float fragDepth;
 
 layout(location = 0) out vec4 outColor;
 
-layout(binding = 1, set = 0) uniform sampler2D textureMap;
+layout(binding = 1, set = 0) uniform UniformBufferObject {
+    vec4 params; // x = cutoff distance
+} ubo;
 
-const float ARMS_CUT_DISTANCE = 0.6;
+layout(binding = 2, set = 0) uniform sampler2D textureMap;
 
 void main() {
-    if (fragDepth < ARMS_CUT_DISTANCE) discard;
+    if (fragDepth < ubo.params.x) discard;
 
     vec3 albedo = texture(textureMap, fragUV).rgb;
 

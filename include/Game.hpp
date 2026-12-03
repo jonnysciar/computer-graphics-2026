@@ -1,10 +1,13 @@
 #pragma once
 
+#include "AnimationController.hpp"
 #include "CameraController.hpp"
 #include "Hud/HudManager.hpp"
 #include "InputManager.hpp"
 #include "Scene/SceneLoader.hpp"
 #include "Scene/SceneHandler.hpp"
+#include "modules/Animations.hpp"
+#include <memory>
 
 class Game : public BaseProject {
   protected:
@@ -16,6 +19,8 @@ class Game : public BaseProject {
 
     CameraController cameraController;
     GameStatus gameStatus;
+    AnimBlender ab;
+    SkeletalAnimation ska;
 
     // What to do when the window changes size
     void onWindowResize(int w, int h) override;

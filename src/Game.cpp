@@ -2,6 +2,7 @@
 
 #include "Game.hpp"
 
+#include "AnimationController.hpp"
 #include "CameraController.hpp"
 #include "GameStatus.hpp"
 #include "Scene/Room1Handler.hpp"
@@ -10,6 +11,9 @@
 #include "Scene/Room4Handler.hpp"
 #include "Scene/Room6Handler.hpp"
 #include "Scene/Room7Handler.hpp"
+#include "modules/Animations.hpp"
+#include <algorithm>
+#include <memory>
 
 // What to do when the window changes size
 void Game::onWindowResize(int w, int h) {
@@ -30,6 +34,8 @@ void Game::localInit() {
     submitCommandBuffer("main", 1, populateCommandBufferAccess, this);
 
     hudManager = std::make_unique<HudManager>(this, windowWidth, windowHeight);
+
+    gameStatus.getPlayer().setAnimations(sceneLoader->getArmsAnimations());
 
     gameStatus.loadLights("assets/models/lights.json");
     gameStatus.loadDoors("assets/models/doors.json", sceneLoader.get());
@@ -113,7 +119,7 @@ float Game::handleMovement() {
     if (gameStatus.getState() == GameStatus::State::GAME) {
         glm::vec3 newPos = cameraController.computePos(player.pos, m, r, deltaT);
         player.pos = sceneLoader->getCollisionDetector()->resolveCollision(player, newPos);
-        player.updateColliders();
+        player.update(deltaT);
     }
     cameraController.updateViewPrjMat(player.pos);
 

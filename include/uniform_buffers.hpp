@@ -8,6 +8,12 @@
 #define MAX_JOINTS 64
 
 // The uniform buffer object used in this example
+struct ArmsUniformBufferObject {
+    alignas(16) glm::mat4 mvpMat[52];
+    alignas(16) glm::mat4 mMat[52];
+    alignas(16) glm::mat4 nMat[52];
+};
+
 struct UniformBufferObject {
     alignas(16) glm::mat4 mvpMat;
     alignas(16) glm::mat4 mMat;
@@ -49,5 +55,14 @@ struct SkinnedVertex {
     glm::vec3 norm;
     glm::vec2 UV;
     glm::uvec4 joints;
+    glm::vec4 weights;
+};
+
+struct VertexArms {
+    glm::vec3 pos;
+    glm::vec3 norm;
+    glm::vec2 UV;
+    glm::vec4 tan;
+    glm::uvec4 jointIndices;
     glm::vec4 weights;
 };

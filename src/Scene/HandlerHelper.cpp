@@ -35,6 +35,7 @@ bool doorCallback(Instance *instance, GameStatus &gs, HudManager *hudManager) {
     }
 
     gs.toggleDoor(*instance->id);
+    gs.getPlayer().setClip(1);
     return true;
 }
 
