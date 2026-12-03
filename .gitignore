@@ -189,5 +189,6 @@ CMakeUserPresets.json
 .zed/
 .cache/
 build/
+build-debug/
 
 # End of https://www.toptal.com/developers/gitignore/api/clion,c++,cmake,visualstudiocode

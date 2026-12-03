@@ -9,6 +9,11 @@
       "id": "ghost",
       "file": "assets/models/room_7/ghost/ghost.gltf",
       "format": "GLTF"
+    },
+    {
+      "id": "arms",
+      "file": "assets/models/animations/arms_rig.gltf",
+      "format": "GLTF"
     }
   ],
   "models": [
@@ -21,8 +26,11 @@
     {
       "id": "arms",
       "VD": "VDArms",
-      "model": "assets/models/ArmsMesh.gltf",
-      "format": "GLTF",
+      "model": "ArmsMesh",
+      "node": "ArmsMesh",
+      "meshId": 0,
+      "asset": "arms",
+      "format": "ASSET",
       "collider": {
         "type": "AABB",
         "visible": false
@@ -7817,10 +7825,7 @@
           "model": "key",
           "translate": [4.0, 2.0, 4.0],
           "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-metallic"
-          ]
+          "texture": ["gold-albedo", "gold-metallic"]
         },
         {
           "id": "key_2",
@@ -7828,10 +7833,7 @@
           "model": "key",
           "translate": [-25.0, 2.0, 0.0],
           "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-metallic"
-          ]
+          "texture": ["gold-albedo", "gold-metallic"]
         },
         {
           "id": "key_3",
@@ -7839,10 +7841,7 @@
           "model": "key",
           "translate": [57.0, 2.0, 0.0],
           "scale": [10.0, 10.0, 10.0],
-          "texture": [
-            "gold-albedo",
-            "gold-metallic"
-          ]
+          "texture": ["gold-albedo", "gold-metallic"]
         }
       ]
     },

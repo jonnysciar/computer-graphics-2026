@@ -4,9 +4,11 @@
 #include "GameStatus.hpp"
 #include "Player.hpp"
 #include "StaticLightBaker.hpp"
+#include "modules/Animations.hpp"
 #include "modules/Scene.hpp"
 #include "uniform_buffers.hpp"
 
+#include <glm/fwd.hpp>
 #include <glm/gtx/string_cast.hpp>
 
 #include <cstdlib>
@@ -16,6 +18,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include <vulkan/vulkan_core.h>
 
 std::vector<PipelineAndTexturesDefs>
 SceneLoader::generateTextureDef(std::string_view tech_name, std::vector<Pipeline> &pipelines, int numTextures) {
@@ -57,6 +60,16 @@ void SceneLoader::generateVertexDescriptors(nlohmann::json &jsonFile) {
                  {0, 3, VK_FORMAT_R32G32B32A32_UINT, offsetof(SkinnedVertex, joints), sizeof(glm::uvec4), JOINTINDEX},
                  {0, 4, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(SkinnedVertex, weights), sizeof(glm::vec4),
                   JOINTWEIGHT}});
+        } else if (vd_name == "VDArms") {
+            vd.init(
+                this->bp, {{0, sizeof(VertexArms), VK_VERTEX_INPUT_RATE_VERTEX}},
+                {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(VertexArms, pos), sizeof(glm::vec3), POSITION},
+                 {0, 1, VK_FORMAT_R32G32B32_SFLOAT, offsetof(VertexArms, norm), sizeof(glm::vec3), NORMAL},
+                 {0, 2, VK_FORMAT_R32G32_SFLOAT, offsetof(VertexArms, UV), sizeof(glm::vec2), UV},
+                 {0, 3, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(VertexArms, tan), sizeof(glm::vec4), TANGENT},
+                 {0, 4, VK_FORMAT_R32G32B32A32_UINT, offsetof(VertexArms, jointIndices), sizeof(glm::uvec4),
+                  JOINTINDEX},
+                 {0, 5, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(VertexArms, weights), sizeof(glm::vec4), JOINTWEIGHT}});
         } else {
             vd.init(this->bp, {{0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX}},
                     {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, pos), sizeof(glm::vec3), POSITION},
@@ -99,6 +112,12 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
             this->bp,
             {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(UniformBufferObject), 1},
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(LightUniformBufferObject), 1},
+             {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures}});
+    } else if (tech_name == "Arms") {
+        dsl.init(
+            this->bp,
+            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(ArmsUniformBufferObject), 1},
+             {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(glm::vec4), 1},
              {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures}});
     } else {
         dsl.init(this->bp,
@@ -203,15 +222,22 @@ void SceneLoader::emissiveUpdateUB(int currentImage, GameStatus &gameStatus, Cam
 }
 
 void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
-    UniformBufferObject ubo{};
+    ArmsUniformBufferObject ubo{};
+    auto &player = gameStatus.getPlayer();
 
+    int num = player.TMsp ? player.TMsp->size() : sizeof(ubo.mMat) / sizeof(*ubo.mMat);
+    glm::vec4 params{0.0f};
+    params.x = -player.getOffset().z + 0.1f;
     for (auto *instance : techInstMap["Arms"]) {
-        ubo.mMat =
-            cameraController.computeAttachedModelMat(gameStatus.getPlayer().pos, gameStatus.getPlayer().armsOffset);
-        ubo.mvpMat = cameraController.viewPrjMat * ubo.mMat;
-        ubo.nMat = glm::inverse(glm::transpose(ubo.mMat));
+        for (int i = 0; i < num; i++) {
+            ubo.mMat[i] = cameraController.computeAttachedModelMat(player.pos, player.getOffset()) *
+                          (player.TMsp ? player.TMsp->at(i) : glm::mat4(1.0f));
+            ubo.mvpMat[i] = cameraController.viewPrjMat * ubo.mMat[i];
+            ubo.nMat[i] = glm::inverse(glm::transpose(ubo.mMat[i]));
+        }
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
+        instance->DS[0][0]->map(currentImage, &params, 1);
     }
 }
 
@@ -301,10 +327,8 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         exit(-1);
     }
     animations.init(*scene.As[scene.AsIds.at("interactions")]);
-    if (scene.AsIds.contains("ghost")) {
-        ghostAnims.init(*scene.As[scene.AsIds.at("ghost")]);
-    }
-    // armsAnims.init(*scene.As[scene.AsIds.at("arms_animations")]);
+    ghostAnims.init(*scene.As[scene.AsIds.at("ghost")]);
+    armsAnims.init(*scene.As[scene.AsIds.at("arms")]);
 
     buildLightmapLayout();
     staticLightMapper.initResources(this->bp, &vdMap.at("VD"), "shaders/lightmap_bake.vert.spv",
@@ -414,6 +438,7 @@ void SceneLoader::cleanUp() {
 
     animations.cleanup();
     ghostAnims.cleanup();
+    armsAnims.cleanup();
     scene.localCleanup();
     rp.destroy();
 }
