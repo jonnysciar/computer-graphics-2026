@@ -4,9 +4,20 @@
       "id": "interactions",
       "file": "assets/models/animations/interactions.gltf",
       "format": "GLTF"
+    },
+    {
+      "id": "ghost",
+      "file": "assets/models/room_7/ghost/ghost.gltf",
+      "format": "GLTF"
     }
   ],
   "models": [
+    {
+      "id": "ghost",
+      "VD": "VDSkinned",
+      "model": "assets/models/room_7/ghost/ghost.gltf",
+      "format": "GLTF"
+    },
     {
       "id": "arms",
       "VD": "VDArms",
@@ -1339,6 +1350,21 @@
     }
   ],
   "textures": [
+    {
+      "id": "ghost-skin",
+      "texture": "assets/textures/room_7/ghost/ghost_skin.png",
+      "format": "C"
+    },
+    {
+      "id": "ghost-dress",
+      "texture": "assets/textures/room_7/ghost/ghost_dress.png",
+      "format": "C"
+    },
+    {
+      "id": "ghost-hair",
+      "texture": "assets/textures/room_7/ghost/ghost_hair.png",
+      "format": "C"
+    },
     {
       "id": "cobblestone-albedo",
       "texture": "assets/textures/cobblestone-floor/cobblestone_floor_albedo.png",
@@ -7601,6 +7627,26 @@
             "wall-decor-roughness",
             "wall-decor-ao"
           ]
+        }
+      ]
+    },
+    {
+      "technique": "Ghost",
+      "pipelines": [
+        {
+          "vertex": "shaders/ghost.vert.spv",
+          "fragment": "shaders/ghost.frag.spv"
+        }
+      ],
+      "elements": [
+        {
+          "id": "ghost_7",
+          "solid": false,
+          "model": "ghost",
+          "translate": [-14.0, 0.0, -36.0],
+          "eulerAngles": [0, 90, 0],
+          "scale": [2.6, 2.6, 2.6],
+          "texture": ["ghost-skin", "ghost-dress", "ghost-hair"]
         }
       ]
     },

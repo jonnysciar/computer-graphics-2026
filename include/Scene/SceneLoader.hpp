@@ -24,6 +24,7 @@ class SceneLoader {
     Scene scene;
     Animations animations;
     Animations armsAnims;
+    Animations ghostAnims;
 
     std::vector<VertexDescriptorRef> vdrs;
     std::vector<TechniqueRef> prs;
@@ -42,6 +43,9 @@ class SceneLoader {
     std::vector<glm::mat4> lastWm;
     std::vector<AABBextents> lastBox;
 
+    // footprint of each room, from the colliders of its walls and roof
+    std::map<int, AABBextents> roomBounds;
+
     static std::vector<PipelineAndTexturesDefs> generateTextureDef(std::string_view tech_name,
                                                                    std::vector<Pipeline> &pipelines, int numTextures);
 
@@ -52,6 +56,9 @@ class SceneLoader {
     void generalUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
     void emissiveUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
     void armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
+    void ghostUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
+
+    void computeRoomBounds();
 
   public:
     static void staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p);
@@ -74,6 +81,11 @@ class SceneLoader {
     AnimTrack *getAnimation(const std::string &name);
 
     Animations *getArmsAnimations();
+
+    // nullptr if scene.json has no "ghost" asset file
+    Animations *getGhostAnimations();
+
+    const std::map<int, AABBextents> &getRoomBounds() const;
 
     void refreshColliders();
 

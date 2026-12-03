@@ -4,6 +4,9 @@
 
 #define NUM_LIGHTS 19
 
+// Keep in sync with MAX_JOINTS in ghost.vert
+#define MAX_JOINTS 64
+
 // The uniform buffer object used in this example
 struct UniformBufferObject {
     alignas(16) glm::mat4 mvpMat;
@@ -30,9 +33,21 @@ struct LightUniformBufferObject {
     alignas(16) glm::vec4 playerPos;
 };
 
+struct SkinUniformBufferObject {
+    alignas(16) glm::mat4 bones[MAX_JOINTS];
+};
+
 struct Vertex {
     glm::vec3 pos;
     glm::vec3 norm;
     glm::vec2 UV;
     glm::vec4 tan;
+};
+
+struct SkinnedVertex {
+    glm::vec3 pos;
+    glm::vec3 norm;
+    glm::vec2 UV;
+    glm::uvec4 joints;
+    glm::vec4 weights;
 };

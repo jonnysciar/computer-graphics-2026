@@ -48,11 +48,22 @@ void SceneLoader::generateVertexDescriptors(nlohmann::json &jsonFile) {
             continue;
 
         VertexDescriptor vd{};
-        vd.init(this->bp, {{0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX}},
-                {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, pos), sizeof(glm::vec3), POSITION},
-                 {0, 1, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, norm), sizeof(glm::vec3), NORMAL},
-                 {0, 2, VK_FORMAT_R32G32_SFLOAT, offsetof(Vertex, UV), sizeof(glm::vec2), UV},
-                 {0, 3, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Vertex, tan), sizeof(glm::vec4), TANGENT}});
+        if (vd_name == "VDSkinned") {
+            vd.init(
+                this->bp, {{0, sizeof(SkinnedVertex), VK_VERTEX_INPUT_RATE_VERTEX}},
+                {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(SkinnedVertex, pos), sizeof(glm::vec3), POSITION},
+                 {0, 1, VK_FORMAT_R32G32B32_SFLOAT, offsetof(SkinnedVertex, norm), sizeof(glm::vec3), NORMAL},
+                 {0, 2, VK_FORMAT_R32G32_SFLOAT, offsetof(SkinnedVertex, UV), sizeof(glm::vec2), UV},
+                 {0, 3, VK_FORMAT_R32G32B32A32_UINT, offsetof(SkinnedVertex, joints), sizeof(glm::uvec4), JOINTINDEX},
+                 {0, 4, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(SkinnedVertex, weights), sizeof(glm::vec4),
+                  JOINTWEIGHT}});
+        } else {
+            vd.init(this->bp, {{0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX}},
+                    {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, pos), sizeof(glm::vec3), POSITION},
+                     {0, 1, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, norm), sizeof(glm::vec3), NORMAL},
+                     {0, 2, VK_FORMAT_R32G32_SFLOAT, offsetof(Vertex, UV), sizeof(glm::vec2), UV},
+                     {0, 3, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(Vertex, tan), sizeof(glm::vec4), TANGENT}});
+        }
         vdMap.insert({vd_name, std::move(vd)});
         VertexDescriptorRef vdr{};
         vdr.init(vd_name.c_str(), &vdMap.at(vd_name));
@@ -76,6 +87,13 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
              {3, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 5, 1},
              {4, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 6, 1}});
 
+    } else if (tech_name == "Ghost") {
+        dsl.init(
+            this->bp,
+            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(UniformBufferObject), 1},
+             {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(LightUniformBufferObject), 1},
+             {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures},
+             {3, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(SkinUniformBufferObject), 1}});
     } else if (tech_name == "Emissive") {
         dsl.init(
             this->bp,
@@ -126,7 +144,7 @@ void SceneLoader::generatePipelines(nlohmann::json &jsonFile, VkDevice dev, VkPh
             if (tech_name != "General") {
                 P.setCullMode(VK_CULL_MODE_NONE);
             }
-            if (tech_name == "Emissive") {
+            if (tech_name == "Emissive" || tech_name == "Ghost") {
                 P.setTransparency(true);
             }
 
@@ -197,6 +215,52 @@ void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraC
     }
 }
 
+void SceneLoader::ghostUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
+    UniformBufferObject ubo{};
+    LightUniformBufferObject lubo{};
+    SkinUniformBufferObject skin{};
+
+    const Ghost *ghost = gameStatus.getGhost();
+    lubo.lightColor = ghost ? glm::vec4(ghost->getEmission(), ghost->getAlpha()) : glm::vec4(1.0f);
+    lubo.playerPos = glm::vec4(gameStatus.getPlayer().pos, 1.0f);
+    for (int i = 0; i < MAX_JOINTS; i++) {
+        skin.bones[i] = ghost ? ghost->getBones()[i] : glm::mat4(1.0f);
+    }
+
+    // the bones are written in every frame, also in the menus: the descriptor sets are recreated after a resize
+    for (auto *instance : techInstMap["Ghost"]) {
+        ubo.mMat = instance->Wm;
+        ubo.mvpMat = cameraController.viewPrjMat * ubo.mMat;
+        ubo.nMat = glm::inverse(glm::transpose(ubo.mMat));
+
+        instance->DS[0][0]->map(currentImage, &ubo, 0);
+        instance->DS[0][0]->map(currentImage, &lubo, 1);
+        instance->DS[0][0]->map(currentImage, &skin, 3);
+    }
+}
+
+void SceneLoader::computeRoomBounds() {
+    for (const auto *inst : instances) {
+        const std::string &id = *inst->id;
+        if (!inst->C || !(id.starts_with("Wall_") || id.starts_with("Roof_")))
+            continue;
+
+        const int room = std::atoi(id.c_str() + 5); // "Wall_<room>_..." / "Roof_<room>"
+        const AABBextents e = inst->C->getExtents();
+        auto [it, isNew] = roomBounds.try_emplace(room, e);
+        if (isNew)
+            continue;
+
+        auto &b = it->second;
+        b.xMin = std::min(b.xMin, e.xMin);
+        b.xMax = std::max(b.xMax, e.xMax);
+        b.yMin = std::min(b.yMin, e.yMin);
+        b.yMax = std::max(b.yMax, e.yMax);
+        b.zMin = std::min(b.zMin, e.zMin);
+        b.zMax = std::max(b.zMax, e.zMax);
+    }
+}
+
 void SceneLoader::staticLightMapSubmitAccess(VkCommandBuffer cb, int img, void *p) {
     auto *self = static_cast<SceneLoader *>(p);
     self->staticLightMapper.record(cb, img, self->scene, self->collectGeneralInstances(), self->lmInfo,
@@ -237,6 +301,9 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         exit(-1);
     }
     animations.init(*scene.As[scene.AsIds.at("interactions")]);
+    if (scene.AsIds.contains("ghost")) {
+        ghostAnims.init(*scene.As[scene.AsIds.at("ghost")]);
+    }
     // armsAnims.init(*scene.As[scene.AsIds.at("arms_animations")]);
 
     buildLightmapLayout();
@@ -261,6 +328,8 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
             }
         }
     }
+
+    computeRoomBounds();
 
     rp.init(this->bp);
     bp->submitCommandBuffer("bake", 0, staticLightMapSubmitPlaceholder, nullptr);
@@ -303,6 +372,7 @@ void SceneLoader::updateUniformBuffer(int currentImage, GameStatus &gameStatus, 
     generalUpdateUB(currentImage, gameStatus, cameraController);
     emissiveUpdateUB(currentImage, gameStatus, cameraController);
     armsUpdateUB(currentImage, gameStatus, cameraController);
+    ghostUpdateUB(currentImage, gameStatus, cameraController);
 
     // updates the view-projection matrix used to draw the colliders' wireframes
     scene.updateColliderVisualizer(currentImage, cameraController.viewPrjMat);
@@ -322,6 +392,10 @@ AnimTrack *SceneLoader::getAnimation(const std::string &name) {
 
 Animations *SceneLoader::getArmsAnimations() { return &armsAnims; }
 
+Animations *SceneLoader::getGhostAnimations() { return scene.AsIds.contains("ghost") ? &ghostAnims : nullptr; }
+
+const std::map<int, AABBextents> &SceneLoader::getRoomBounds() const { return roomBounds; }
+
 void SceneLoader::refreshColliders() { scene.refreshColliderVisualizer(); }
 
 void SceneLoader::cleanUp() {
@@ -339,6 +413,7 @@ void SceneLoader::cleanUp() {
     staticLightMapper.localCleanup();
 
     animations.cleanup();
+    ghostAnims.cleanup();
     scene.localCleanup();
     rp.destroy();
 }
