@@ -43,7 +43,8 @@ void setPrompt(std::string_view id, GameStatus &gs, HudManager *hudManager) {
 
     text = "Press E to pick up";
     if (id.starts_with("door")) {
-        bool open = gs.getDoor(id.data()).getIsOpen();
+        const auto &door = gs.getDoor(id.data());
+        bool open = door.getIsOpen();
         text = std::string{"Press E to "} + (open ? "close" : "open");
     }
 

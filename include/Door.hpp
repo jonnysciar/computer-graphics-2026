@@ -49,6 +49,7 @@ class Door {
 
         if (animation != nullptr) {
             animation->play();
+            isOpen = !isOpen;
             return false;
         }
 
@@ -66,11 +67,13 @@ class Door {
         if (animation == nullptr)
             return false;
 
-        if (animation->update(deltaT)) {
-            isOpen = !isOpen;
-            return true;
-        }
+        return animation->update(deltaT);
+    }
 
+    bool isMoving() const {
+        if (animation) {
+            return animation->isPlaying();
+        }
         return false;
     }
 };
