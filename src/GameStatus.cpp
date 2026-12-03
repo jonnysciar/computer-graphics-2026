@@ -127,7 +127,7 @@ void GameStatus::onEvent(Key key) {
         break;
     case GLFW_KEY_R:
         lightMapPending = true;
-        shadowMapPending = true;
+        shadowMapPending = settings.shadows;
         break;
     default:
         break;
@@ -141,7 +141,7 @@ const Door &GameStatus::getDoor(const std::string &id) { return doors.at(id); }
 void GameStatus::toggleDoor(const std::string &id) {
     if (doors.at(id).toggleOpenClose()) {
         this->lightMapPending = true;
-        this->shadowMapPending = true;
+        this->shadowMapPending = settings.shadows;
     }
 
     // opening the door of Room7 wakes the ghost up
@@ -202,7 +202,7 @@ void GameStatus::updateAnimations(float deltaT) {
 
     if (update) {
         this->lightMapPending = true;
-        this->shadowMapPending = true;
+        this->shadowMapPending = settings.shadows;
     }
 
     // the ghost is not in the light map: moving it does not bake it again
