@@ -4,11 +4,6 @@
       "id": "interactions",
       "file": "assets/models/animations/interactions.gltf",
       "format": "GLTF"
-    },
-    {
-      "id": "arms_animations",
-      "file": "assets/models/animations/ArmsRig.gltf",
-      "format": "GLTF"
     }
   ],
   "models": [
