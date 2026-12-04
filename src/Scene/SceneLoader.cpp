@@ -521,8 +521,20 @@ void SceneLoader::buildLightmapLayout() {
             mx = glm::max(mx, v->pos);
         }
 
-        lmInfo[inst] = {glm::vec4((k % g) * cell, (static_cast<float>(k) / g) * cell, cell, cell), glm::vec4(mn, 0.0f),
-                        glm::vec4(mx - mn, 0.0f)};
+        // Planar: every triangle faces up and none overlap in XZ, so a single top-down chart fits the whole mesh
+        auto posAt = [&](uint32_t i) { return reinterpret_cast<const Vertex *>(m->vertices.data() + i * stride)->pos; };
+        bool planar = m->indices.size() >= 3;
+        float areaXZ = 0.0f;
+        for (size_t t = 0; planar && t + 2 < m->indices.size(); t += 3) {
+            const glm::vec3 a = posAt(m->indices[t]);
+            const glm::vec3 n = glm::cross(posAt(m->indices[t + 1]) - a, posAt(m->indices[t + 2]) - a);
+            planar = n.y > 0.5f * glm::length(n); // within 60° of up: rounding makes vertical walls slightly positive
+            areaXZ += 0.5f * n.y;
+        }
+        planar = planar && areaXZ <= 1.001f * (mx.x - mn.x) * (mx.z - mn.z);
+
+        lmInfo[inst] = {glm::vec4((k % g) * cell, (static_cast<float>(k) / g) * cell, cell, cell),
+                        glm::vec4(mn, planar ? 1.0f : 0.0f), glm::vec4(mx - mn, 0.0f)};
     }
 }
 
