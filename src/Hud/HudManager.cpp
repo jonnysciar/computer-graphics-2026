@@ -54,6 +54,7 @@ HudManager::HudManager(BaseProject *basep, int w, int h) : bp(basep) {
     elements.at("z_settings").callback = HudHelper::settingsButtonHandler;
     elements.at("z_exit").callback = HudHelper::exitButtonHandler;
     elements.at("z_continue").callback = HudHelper::playResumeButtonHandler;
+    elements.at("z_resume_2").callback = HudHelper::playResumeButtonHandler;
 
     elements.at("z_toggle_fps").callback = HudHelper::fpsToggleHandler;
     elements.at("z_toggle_shadows").callback = HudHelper::shadowsToggleHandler;
@@ -186,6 +187,7 @@ void HudManager::buildUI(GameStatus &gs) {
     elements.at("z_resume").visible = false;
     elements.at("z_back").visible = false;
     elements.at("z_continue").visible = false;
+    elements.at("z_resume_2").visible = false;
 
     // Toggles
     elements.at("z_toggle_fps").visible = false;
@@ -214,6 +216,14 @@ void HudManager::buildUI(GameStatus &gs) {
         hudText->addText("menu_2", {"and free your way out", glm::vec4(0.0f, -0.25f, 4.0f, 1.0f)});
         hudText->addText("menu_3", {"of this Haunted Castle!", glm::vec4(0.0f, -0.10f, 4.0f, 1.0f)});
         elements.at("z_continue").visible = true;
+        break;
+    case GameStatus::State::NOTE:
+        elements.at("menu").visible = true;
+        elements.at("z_resume_2").visible = true;
+        hudText->addText("menu", {"The page seems to show", glm::vec4(0.0f, -0.30f, 4.0f, 1.0f)});
+        hudText->addText("menu_2", {"some kind of code:", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"1    0    /    0    1", glm::vec4(0.0f, 0.15f, 4.0f, 1.0f)});
+        break;
     case GameStatus::State::GAME:
         break;
     case GameStatus::State::PAUSE:
@@ -346,4 +356,8 @@ void HudManager::pipelinesAndDescriptorSetsCleanup() {
     p.cleanup();
     rp.cleanup();
     ds.cleanup();
+}
+
+void HudManager::NoteHandler(GameStatus &gs) {
+    gs.setState(GameStatus::State::NOTE);
 }

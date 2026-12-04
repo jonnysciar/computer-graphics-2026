@@ -64,4 +64,6 @@ class HudManager {
 
     void cleanUp();
     void pipelinesAndDescriptorSetsCleanup();
+
+    void NoteHandler(GameStatus &gs);
 };
