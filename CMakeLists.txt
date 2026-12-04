@@ -15,7 +15,9 @@ file(GLOB_RECURSE HDRS "${CMAKE_SOURCE_DIR}/include/*.hpp")
 
 add_executable(${NAME} ${HDRS} ${SRCS}
         src/Scene/Room7Handler.cpp
-        include/Scene/Room7Handler.hpp)
+        include/Scene/Room7Handler.hpp
+        include/Scene/Room5Handler.hpp
+        src/Scene/Room5Handler.cpp)
 target_include_directories(${NAME} PRIVATE "${CMAKE_SOURCE_DIR}/include")
 
 # Starter

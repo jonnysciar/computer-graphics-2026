@@ -56,6 +56,10 @@ void setPrompt(std::string_view id, GameStatus &gs, HudManager *hudManager) {
         }
     }
 
+    if (id == "room5_table_books") {
+        text = std::string{"Press E to read the book's page"};
+    }
+
     hudManager->setPrompt(text);
 }
 } // namespace HandlerHelper

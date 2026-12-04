@@ -126,16 +126,26 @@
       "type": 1
     },
     {
-      "frames": [
-        "resume_button",
-        "resume_button_hover",
-        "resume_button_pressed"
-      ],
+      "frames": ["resume_button", "resume_button_hover", "resume_button_pressed"],
       "currentFrame": 0,
       "name": "z_resume",
       "pos": {
         "x": 0.0,
         "y": -0.1
+      },
+      "scale": 4.0,
+      "visible": false,
+      "centered": true,
+      "interactable": true,
+      "type": 1
+    },
+    {
+      "frames": ["resume_button", "resume_button_hover", "resume_button_pressed"],
+      "currentFrame": 0,
+      "name": "z_resume_2",
+      "pos": {
+        "x": 0.0,
+        "y": 0.4
       },
       "scale": 4.0,
       "visible": false,

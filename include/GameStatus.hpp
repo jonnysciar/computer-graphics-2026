@@ -40,7 +40,7 @@ struct Torch {
 
 class GameStatus : public Listener<Key> {
   public:
-    enum class State { NONE, INTRO, START, GAME, PAUSE, SETTINGS, END };
+    enum class State { NONE, INTRO, NOTE, START, GAME, PAUSE, SETTINGS, END };
 
     void loadLights(std::string_view jsonFile);
     void loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader);

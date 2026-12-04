@@ -2,6 +2,7 @@
 #include "AnimationController.hpp"
 #include "Scene/SceneLoader.hpp"
 #include "Door.hpp"
+#include "Scene/Room5Handler.hpp"
 #include "modules/Scene.hpp"
 #include <algorithm>
 #include <cctype>

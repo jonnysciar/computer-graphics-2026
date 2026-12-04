@@ -9,6 +9,7 @@
 #include "Scene/Room2Handler.hpp"
 #include "Scene/Room3Handler.hpp"
 #include "Scene/Room4Handler.hpp"
+#include "Scene/Room5Handler.hpp"
 #include "Scene/Room6Handler.hpp"
 #include "Scene/Room7Handler.hpp"
 #include "modules/Animations.hpp"
@@ -46,6 +47,7 @@ void Game::localInit() {
     sceneHandlers.push_back(std::make_unique<Room2Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
     sceneHandlers.push_back(std::make_unique<Room3Handler>(sceneLoader.get(), hudManager.get()));
     sceneHandlers.push_back(std::make_unique<Room4Handler>(sceneLoader.get(), hudManager.get()));
+    sceneHandlers.push_back(std::make_unique<Room5Handler>(sceneLoader.get(), hudManager.get()));
     sceneHandlers.push_back(std::make_unique<Room6Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
     sceneHandlers.push_back(std::make_unique<Room7Handler>(sceneLoader.get(), hudManager.get(), gameStatus));
 
