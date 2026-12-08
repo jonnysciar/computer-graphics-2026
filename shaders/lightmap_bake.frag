@@ -107,6 +107,7 @@ void main() {
 
     for (int i = 0; i < ubo.params.x; ++i) {
         vec3 lPos = ubo.lights[i].position.xyz;
+        int li = int(ubo.lights[i].position.w);
         vec3 toLight = lPos - fragPos;
         float invD = inversesqrt(max(dot(toLight, toLight), 1e-8));
         vec3 L = toLight * invD;
@@ -120,8 +121,8 @@ void main() {
 
         // shadow lookup last, it is the expensive step
         float vis = 1.0;
-        if (i < shadowLights && ubo.params.y > 0.0) {
-            vis = computeShadow(fragPos, i, lPos, N, L, NdotL, uvScale);
+        if (li < shadowLights && ubo.params.y > 0.0) {
+            vis = computeShadow(fragPos, li, lPos, N, L, NdotL, uvScale);
             if (vis <= 0.0) continue;
         }
 
