@@ -222,7 +222,7 @@ void HudManager::buildUI(GameStatus &gs) {
         elements.at("z_resume_2").visible = true;
         hudText->addText("menu", {"The page seems to show", glm::vec4(0.0f, -0.30f, 4.0f, 1.0f)});
         hudText->addText("menu_2", {"some kind of code:", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
-        hudText->addText("menu_3", {"1    0    /    0    1", glm::vec4(0.0f, 0.15f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"0    1    /::/    0    1", glm::vec4(0.0f, 0.15f, 4.0f, 1.0f)});
         break;
     case GameStatus::State::GAME:
         break;
