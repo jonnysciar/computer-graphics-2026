@@ -180,6 +180,7 @@ void GameStatus::setState(GameStatus::State newState) { state = newState; }
 void GameStatus::toggleShadows() {
     settings.shadows = !settings.shadows;
     lightMapPending = true;
+    shadowMapPending = settings.shadows;
 }
 
 bool GameStatus::isShadows() const { return settings.shadows; }
