@@ -3,7 +3,7 @@
 #include "SceneHandler.hpp"
 
 class Room5Handler : public SceneHandler {
-public:
+  public:
     Room5Handler(SceneLoader *sceneLoader, HudManager *hudManager);
     ~Room5Handler() override = default;
 

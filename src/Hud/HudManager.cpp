@@ -358,6 +358,4 @@ void HudManager::pipelinesAndDescriptorSetsCleanup() {
     ds.cleanup();
 }
 
-void HudManager::NoteHandler(GameStatus &gs) {
-    gs.setState(GameStatus::State::NOTE);
-}
+void HudManager::NoteHandler(GameStatus &gs) { gs.setState(GameStatus::State::NOTE); }
