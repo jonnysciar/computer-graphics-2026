@@ -467,12 +467,16 @@ void SceneLoader::pipelinesAndDescriptorSetsCleanup() {
 }
 
 void SceneLoader::setLights(GameStatus &gs) {
-    auto lights = gs.getTorches() | std::views::filter([](const Torch &t) { return t.on; }) |
-                  std::views::transform([](const Torch &t) {
-                      return StaticPointLight{.position = {t.pos, 0.0f}, .color = {t.color, t.g}};
-                  });
-
-    staticLightMapper.updateBakeUniform({lights.begin(), lights.end()}, gs.isShadows());
+    const auto &torches = gs.getTorches();
+    std::vector<StaticPointLight> lights;
+    for (std::size_t k = 0; k < torches.size(); k++) {
+        if (!torches[k].on)
+            continue;
+        // position.w = torch index, the same as in the shadow maps
+        lights.push_back(StaticPointLight{.position = {torches[k].pos, static_cast<float>(k)},
+                                          .color = {torches[k].color, torches[k].g}});
+    }
+    staticLightMapper.updateBakeUniform(lights, gs.isShadows());
 }
 
 void SceneLoader::updateStaticLightMap(GameStatus &gs) {
