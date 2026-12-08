@@ -7,10 +7,11 @@
 #include <modules/Scene.hpp>
 
 Room5Handler::Room5Handler(SceneLoader *sceneLoader, HudManager *hudManager) : SceneHandler(sceneLoader, hudManager) {
-    interMap = {{"room5_table_books", Interactable{.instance = nullptr, .callback = [hudManager](Interactable &i, GameStatus &gs) {
-        hudManager->NoteHandler(gs);
-        return false;
-    }}}};
+    interMap = {{"room5_table_books",
+                 Interactable{.instance = nullptr, .callback = [hudManager](Interactable &i, GameStatus &gs) {
+                                  hudManager->NoteHandler(gs);
+                                  return false;
+                              }}}};
     setupInteractionController();
 }
 
