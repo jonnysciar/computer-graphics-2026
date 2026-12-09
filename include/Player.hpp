@@ -3,6 +3,7 @@
 #include "Listener/Listener.hpp"
 #include "InputManager.hpp"
 
+#include <GLFW/glfw3.h>
 #include <vulkan/vulkan.h>
 #include <modules/Starter.hpp>
 #include <modules/Colliders.hpp>
@@ -29,14 +30,17 @@ class Player : public Listener<Key> {
     static constexpr float BODY_BELOW = 4.0f;
     static constexpr float BODY_ABOVE = 0.4f;
     static constexpr float REACH_RADIUS = 3.0f;
-    static constexpr int N_CLIPS = 2;
+    static constexpr int N_CLIPS = 4;
 
     bool animated = false;
     int currClip = 0;
+    int baseClip = 0;
 
     Clip clips[N_CLIPS] = {
         Clip{.name = "relax", .duration = 2.0f, .offset = glm::vec3(0.0f, -1.7f, -0.5f), .oneshot = false},
         Clip{.name = "push.R", .duration = 0.8f, .offset = glm::vec3(0.0f, -1.7f, -0.2f), .oneshot = true},
+        Clip{.name = "finger_gun_idle", .duration = 2.0f, .offset = glm::vec3(0.0f, -1.7f, -0.5f), .oneshot = false},
+        Clip{.name = "finger_gun_fire", .duration = 0.5f, .offset = glm::vec3(0.0f, -1.7f, -0.5f), .oneshot = true},
     };
 
   public:
@@ -76,7 +80,7 @@ class Player : public Listener<Key> {
         TMsp = clips[currClip].ska.getTransformMatrices();
 
         if (clips[currClip].isFinished()) {
-            setClip(0);
+            setClip(baseClip);
         }
     }
 
@@ -100,6 +104,14 @@ class Player : public Listener<Key> {
             break;
         case GLFW_KEY_Z:
             pos.y -= 1.0;
+            break;
+        case GLFW_KEY_LEFT_SHIFT:
+            if (baseClip == 2)
+                setClip(3);
+            break;
+        case GLFW_KEY_L:
+            baseClip = (baseClip + 2) % N_CLIPS;
+            setClip(baseClip);
             break;
         default:
             break;
