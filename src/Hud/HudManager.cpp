@@ -197,6 +197,7 @@ void HudManager::buildUI(GameStatus &gs) {
     hudText->removeText("menu");
     hudText->removeText("menu_2");
     hudText->removeText("menu_3");
+    hudText->removeText("menu_4");
     hudText->removeText("settings_fps");
     hudText->removeText("settings_shadows");
     hudText->removeText("settings_shading");
@@ -220,9 +221,10 @@ void HudManager::buildUI(GameStatus &gs) {
     case GameStatus::State::NOTE:
         elements.at("menu").visible = true;
         elements.at("z_resume_2").visible = true;
-        hudText->addText("menu", {"The page seems to show", glm::vec4(0.0f, -0.30f, 4.0f, 1.0f)});
-        hudText->addText("menu_2", {"some kind of code:", glm::vec4(0.0f, -0.15f, 4.0f, 1.0f)});
-        hudText->addText("menu_3", {"0    1    /::/    0    1", glm::vec4(0.0f, 0.15f, 4.0f, 1.0f)});
+        hudText->addText("menu", {"The page seems to show", glm::vec4(0.0f, -0.40f, 4.0f, 1.0f)});
+        hudText->addText("menu_2", {"some kind of code:", glm::vec4(0.0f, -0.25f, 4.0f, 1.0f)});
+        hudText->addText("menu_3", {"1    0", glm::vec4(0.0f, -0.05f, 4.0f, 1.0f)});
+        hudText->addText("menu_4", {"0    1", glm::vec4(0.0f, 0.15f, 4.0f, 1.0f)});
         break;
     case GameStatus::State::GAME:
         break;
