@@ -59,6 +59,9 @@ class SceneLoader {
     void emissiveUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
     void armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
     void ghostUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController);
+    // joints: transform of each joint from SkeletalAnimation, nullptr for the rest pose
+    static void fillSkinnedUB(SkinnedUniformBufferObject &ubo, const glm::mat4 &model, const glm::mat4 *joints,
+                              std::size_t count, const glm::mat4 &viewPrj);
 
     void computeRoomBounds();
 

@@ -104,10 +104,9 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
     } else if (tech_name == "Ghost") {
         dsl.init(
             this->bp,
-            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(UniformBufferObject), 1},
+            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(SkinnedUniformBufferObject), 1},
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(LightUniformBufferObject), 1},
-             {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures},
-             {3, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(SkinUniformBufferObject), 1}});
+             {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures}});
     } else if (tech_name == "Emissive") {
         dsl.init(
             this->bp,
@@ -117,7 +116,7 @@ void SceneLoader::generateDescriptorSetLayout(nlohmann::json &technique, int num
     } else if (tech_name == "Arms") {
         dsl.init(
             this->bp,
-            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(ArmsUniformBufferObject), 1},
+            {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT, sizeof(SkinnedUniformBufferObject), 1},
              {1, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_FRAGMENT_BIT, sizeof(glm::vec4), 1},
              {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, VK_SHADER_STAGE_FRAGMENT_BIT, 0, numTextures}});
     } else {
@@ -222,47 +221,46 @@ void SceneLoader::emissiveUpdateUB(int currentImage, GameStatus &gameStatus, Cam
     }
 }
 
+void SceneLoader::fillSkinnedUB(SkinnedUniformBufferObject &ubo, const glm::mat4 &model, const glm::mat4 *joints,
+                                std::size_t count, const glm::mat4 &viewPrj) {
+    for (std::size_t i = 0; i < MAX_JOINTS; i++) {
+        ubo.mMat[i] = model * (joints && i < count ? joints[i] : glm::mat4(1.0f));
+        ubo.mvpMat[i] = viewPrj * ubo.mMat[i];
+        ubo.nMat[i] = glm::inverse(glm::transpose(ubo.mMat[i]));
+    }
+}
+
 void SceneLoader::armsUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
-    ArmsUniformBufferObject ubo{};
+    SkinnedUniformBufferObject ubo{};
     auto &player = gameStatus.getPlayer();
 
-    int num = player.TMsp ? player.TMsp->size() : sizeof(ubo.mMat) / sizeof(*ubo.mMat);
     glm::vec4 params{0.0f};
     params.x = -player.getOffset().z + 0.1f;
-    for (auto *instance : techInstMap["Arms"]) {
-        for (int i = 0; i < num; i++) {
-            ubo.mMat[i] = cameraController.computeAttachedModelMat(player.pos, player.getOffset()) *
-                          (player.TMsp ? player.TMsp->at(i) : glm::mat4(1.0f));
-            ubo.mvpMat[i] = cameraController.viewPrjMat * ubo.mMat[i];
-            ubo.nMat[i] = glm::inverse(glm::transpose(ubo.mMat[i]));
-        }
+    const glm::mat4 model = cameraController.computeAttachedModelMat(player.pos, player.getOffset());
+    fillSkinnedUB(ubo, model, player.TMsp ? player.TMsp->data() : nullptr, player.TMsp ? player.TMsp->size() : 0,
+                  cameraController.viewPrjMat);
 
+    for (auto *instance : techInstMap["Arms"]) {
         instance->DS[0][0]->map(currentImage, &ubo, 0);
         instance->DS[0][0]->map(currentImage, &params, 1);
     }
 }
 
 void SceneLoader::ghostUpdateUB(int currentImage, GameStatus &gameStatus, CameraController &cameraController) {
-    UniformBufferObject ubo{};
+    SkinnedUniformBufferObject ubo{};
     LightUniformBufferObject lubo{};
-    SkinUniformBufferObject skin{};
 
     const Ghost *ghost = gameStatus.getGhost();
     lubo.lightColor = ghost ? glm::vec4(ghost->getEmission(), ghost->getAlpha()) : glm::vec4(1.0f);
     lubo.playerPos = glm::vec4(gameStatus.getPlayer().pos, 1.0f);
-    for (int i = 0; i < MAX_JOINTS; i++) {
-        skin.bones[i] = ghost ? ghost->getBones()[i] : glm::mat4(1.0f);
-    }
 
     // the bones are written in every frame, also in the menus: the descriptor sets are recreated after a resize
     for (auto *instance : techInstMap["Ghost"]) {
-        ubo.mMat = instance->Wm;
-        ubo.mvpMat = cameraController.viewPrjMat * ubo.mMat;
-        ubo.nMat = glm::inverse(glm::transpose(ubo.mMat));
+        fillSkinnedUB(ubo, instance->Wm, ghost ? ghost->getBones().data() : nullptr, MAX_JOINTS,
+                      cameraController.viewPrjMat);
 
         instance->DS[0][0]->map(currentImage, &ubo, 0);
         instance->DS[0][0]->map(currentImage, &lubo, 1);
-        instance->DS[0][0]->map(currentImage, &skin, 3);
     }
 }
 
