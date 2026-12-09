@@ -11,6 +11,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 std::string_view Settings::shadingString(Settings::Shading shade) {
@@ -201,6 +202,8 @@ void GameStatus::updateAnimations(float deltaT) {
     for (auto &d : doors | std::views::values) {
         update |= d.updateAnimation(deltaT);
     }
+
+    update |= std::ranges::any_of(doors, [](const auto &p) { return p.second.isMoving(); });
 
     if (update) {
         this->lightMapPending = true;
