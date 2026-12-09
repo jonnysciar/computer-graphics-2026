@@ -52,7 +52,7 @@ void SceneLoader::generateVertexDescriptors(nlohmann::json &jsonFile) {
             continue;
 
         VertexDescriptor vd{};
-        if (vd_name == "VDSkinned") {
+        if (vd_name == "VDSkinned" || vd_name == "VDArms") {
             vd.init(
                 this->bp, {{0, sizeof(SkinnedVertex), VK_VERTEX_INPUT_RATE_VERTEX}},
                 {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(SkinnedVertex, pos), sizeof(glm::vec3), POSITION},
@@ -61,16 +61,6 @@ void SceneLoader::generateVertexDescriptors(nlohmann::json &jsonFile) {
                  {0, 3, VK_FORMAT_R32G32B32A32_UINT, offsetof(SkinnedVertex, joints), sizeof(glm::uvec4), JOINTINDEX},
                  {0, 4, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(SkinnedVertex, weights), sizeof(glm::vec4),
                   JOINTWEIGHT}});
-        } else if (vd_name == "VDArms") {
-            vd.init(
-                this->bp, {{0, sizeof(VertexArms), VK_VERTEX_INPUT_RATE_VERTEX}},
-                {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(VertexArms, pos), sizeof(glm::vec3), POSITION},
-                 {0, 1, VK_FORMAT_R32G32B32_SFLOAT, offsetof(VertexArms, norm), sizeof(glm::vec3), NORMAL},
-                 {0, 2, VK_FORMAT_R32G32_SFLOAT, offsetof(VertexArms, UV), sizeof(glm::vec2), UV},
-                 {0, 3, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(VertexArms, tan), sizeof(glm::vec4), TANGENT},
-                 {0, 4, VK_FORMAT_R32G32B32A32_UINT, offsetof(VertexArms, jointIndices), sizeof(glm::uvec4),
-                  JOINTINDEX},
-                 {0, 5, VK_FORMAT_R32G32B32A32_SFLOAT, offsetof(VertexArms, weights), sizeof(glm::vec4), JOINTWEIGHT}});
         } else {
             vd.init(this->bp, {{0, sizeof(Vertex), VK_VERTEX_INPUT_RATE_VERTEX}},
                     {{0, 0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(Vertex, pos), sizeof(glm::vec3), POSITION},

@@ -53,12 +53,3 @@ struct SkinnedVertex {
     glm::uvec4 joints;
     glm::vec4 weights;
 };
-
-struct VertexArms {
-    glm::vec3 pos;
-    glm::vec3 norm;
-    glm::vec2 UV;
-    glm::vec4 tan;
-    glm::uvec4 jointIndices;
-    glm::vec4 weights;
-};
