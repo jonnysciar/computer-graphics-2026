@@ -3,15 +3,11 @@
 
 #define MAX_JOINTS 64 // = MAX_JOINTS in uniform_buffers.hpp
 
-layout(binding = 0, set = 0) uniform UniformBufferObject {
-    mat4 mvpMat;
-    mat4 mMat;
-    mat4 nMat;
+layout(binding = 0, set = 0) uniform SkinnedUniformBufferObject {
+    mat4 mvpMat[MAX_JOINTS];
+    mat4 mMat[MAX_JOINTS];
+    mat4 nMat[MAX_JOINTS];
 } ubo;
-
-layout(binding = 3, set = 0) uniform SkinUniformBufferObject {
-    mat4 bones[MAX_JOINTS];
-} skin;
 
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec3 inNorm;
@@ -24,13 +20,18 @@ layout(location = 1) out vec3 fragNorm;
 layout(location = 2) out vec2 fragUV;
 
 void main() {
-    // skinning: each vertex follows the bones it is bound to, weighted
-    mat4 s = inWeights.x * skin.bones[inJoints.x] + inWeights.y * skin.bones[inJoints.y] +
-             inWeights.z * skin.bones[inJoints.z] + inWeights.w * skin.bones[inJoints.w];
-    vec4 p = s * vec4(inPosition, 1.0);
+    // skinning: each vertex follows the joints it is bound to, weighted
+    vec4 p = vec4(inPosition, 1.0);
 
-    gl_Position = ubo.mvpMat * p;
-    fragPos = (ubo.mMat * p).xyz;
-    fragNorm = normalize(mat3(ubo.nMat) * mat3(s) * inNorm);
+    gl_Position = inWeights.x * ubo.mvpMat[inJoints.x] * p + inWeights.y * ubo.mvpMat[inJoints.y] * p +
+                  inWeights.z * ubo.mvpMat[inJoints.z] * p + inWeights.w * ubo.mvpMat[inJoints.w] * p;
+
+    fragPos = (inWeights.x * ubo.mMat[inJoints.x] * p + inWeights.y * ubo.mMat[inJoints.y] * p +
+               inWeights.z * ubo.mMat[inJoints.z] * p + inWeights.w * ubo.mMat[inJoints.w] * p).xyz;
+
+    fragNorm = normalize(inWeights.x * mat3(ubo.nMat[inJoints.x]) * inNorm +
+                         inWeights.y * mat3(ubo.nMat[inJoints.y]) * inNorm +
+                         inWeights.z * mat3(ubo.nMat[inJoints.z]) * inNorm +
+                         inWeights.w * mat3(ubo.nMat[inJoints.w]) * inNorm);
     fragUV = inUV;
 }

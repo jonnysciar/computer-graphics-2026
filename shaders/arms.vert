@@ -1,10 +1,12 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
 
-layout(binding = 0, set = 0) uniform UniformBufferObject {
-	mat4 mvpMat[52];
-	mat4 mMat[52];
-	mat4 nMat[52];
+#define MAX_JOINTS 64 // = MAX_JOINTS in uniform_buffers.hpp
+
+layout(binding = 0, set = 0) uniform SkinnedUniformBufferObject {
+	mat4 mvpMat[MAX_JOINTS];
+	mat4 mMat[MAX_JOINTS];
+	mat4 nMat[MAX_JOINTS];
 } ubo;
 
 layout(location = 0) in vec3 inPosition;
