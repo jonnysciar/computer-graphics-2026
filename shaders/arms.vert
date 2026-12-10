@@ -1,7 +1,8 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
 
-#define MAX_JOINTS 64 // = MAX_JOINTS in uniform_buffers.hpp
+// = MAX_JOINTS in uniform_buffers.hpp
+#define MAX_JOINTS 64
 
 layout(binding = 0, set = 0) uniform SkinnedUniformBufferObject {
 	mat4 mvpMat[MAX_JOINTS];

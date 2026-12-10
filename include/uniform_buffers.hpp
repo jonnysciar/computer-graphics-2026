@@ -29,13 +29,16 @@ struct GlobalUniformBufferObject {
 };
 
 struct ShadowUBO {
-    alignas(16) glm::mat4 model;  // caster world matrix
-    alignas(16) glm::vec4 params; // x = near, y = far, z = light count
+    // caster world matrix
+    alignas(16) glm::mat4 model;
+    // x = near, y = far, z = light count
+    alignas(16) glm::vec4 params;
     alignas(16) glm::vec4 lightPos[NUM_LIGHTS];
 };
 
 struct LightUniformBufferObject {
-    alignas(16) glm::vec4 lightColor; // rgb = colour of light i, a = on/off
+    // rgb = colour of light i, a = on/off
+    alignas(16) glm::vec4 lightColor;
     alignas(16) glm::vec4 playerPos;
 };
 

@@ -31,16 +31,20 @@ vec2 lightmapUV(vec3 pLocal, vec3 nLocal, vec4 rect, vec3 boxMin, vec3 boxSize, 
     vec3 t = clamp((pLocal - boxMin) / max(boxSize, vec3(1e-4)), 0.0, 1.0);
     vec2 c = (axis == 0) ? t.yz : ((axis == 1) ? t.xz : t.xy);
 
-    c = mix(vec2(0.03), vec2(0.97), c);          // inset: avoids bleeding between charts
-    vec2 cell = (vec2(float(axis), side) + c) / vec2(3.0, 2.0);   // 3x2 chart grid
+    // inset: avoids bleeding between charts
+    c = mix(vec2(0.03), vec2(0.97), c);
+    // 3x2 chart grid
+    vec2 cell = (vec2(float(axis), side) + c) / vec2(3.0, 2.0);
     return rect.xy + cell * rect.zw;
 }
 
 void main() {
     vec4 worldPos = pc.model * vec4(inPosition, 1.0);
     outFragPos = worldPos.xyz;
-    outFragNorm = normalize(mat3(pc.model) * inNorm);   // (use the normal matrix if you have non-uniform scale)
+    // Exact only without non-uniform scale, which would need the normal matrix
+    outFragNorm = normalize(mat3(pc.model) * inNorm);
 
     vec2 uv = lightmapUV(inPosition, inNorm, pc.lmRect, pc.lmBoxMin.xyz, pc.lmBoxSize.xyz, pc.lmBoxMin.w);
-    gl_Position = vec4(uv * 2.0 - 1.0, 0.5, 1.0);          // no Y flip, as discussed
+    // No Y flip: scene.vert reads the atlas with the same lightmapUV
+    gl_Position = vec4(uv * 2.0 - 1.0, 0.5, 1.0);
 }

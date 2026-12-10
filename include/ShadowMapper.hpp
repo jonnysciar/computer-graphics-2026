@@ -8,10 +8,13 @@
 #include <vector>
 
 struct ShadowMapperParams {
-    uint32_t resolution = 64;         // size of each cube face
-    uint32_t lightCount = NUM_LIGHTS; // number of shadow-casting point lights (1 .. NUM_LIGHTS)
+    // size of each cube face
+    uint32_t resolution = 64;
+    // number of shadow-casting point lights (1 .. NUM_LIGHTS)
+    uint32_t lightCount = NUM_LIGHTS;
     float nearPlane = CameraController::nearPlane;
-    float farPlane = CameraController::farPlane; // must cover everything the lights reach
+    // must cover everything the lights reach
+    float farPlane = CameraController::farPlane;
     std::string vertShader = "shaders/shadow.vert.spv";
     std::string fragShader = "shaders/shadow.frag.spv";
 };
@@ -19,14 +22,14 @@ struct ShadowMapperParams {
 // Omnidirectional shadows for several point lights.
 //
 // Storage: ONE depth image (2D array) with 6 layers per light (layer = light * 6 + face, face
-// order +X -X +Y -Y +Z -Z). The scene shader samples it as `sampler2DArrayShadow`: the GPU does
+// order +X -X +Y -Y +Z -Z). The light map bake samples it as `sampler2DArrayShadow`: the GPU does
 // the depth comparison and the bilinear PCF, and the shader selects the cube face itself, so no
 // cube-array / dynamic sampler-array device features are needed.
 // Each face is rendered with a slightly wider field of view (a guard band of GuardTexels texels)
 // so that PCF taps near a face edge still read valid data.
 class ShadowMapper {
   public:
-    // Keep in sync with SHADOW_GUARD_TEXELS in scene.frag
+    // Keep in sync with SHADOW_GUARD_TEXELS in lightmap_bake.frag
     static constexpr float GuardTexels = 4.0f;
 
     // Return false to exclude an instance from casting shadows
@@ -47,10 +50,12 @@ class ShadowMapper {
             throw std::runtime_error("ShadowMapper: lightCount must be in [1, NUM_LIGHTS]");
         layerCount = prm.lightCount * 6;
 
-        depthFormat = pickDepthFormat(); // also sets linearCompare
+        // also sets linearCompare
+        depthFormat = pickDepthFormat();
         createShadowImages();
         createSampler();
-        createRenderPass(); // Starter RenderPass: init only, create() is in pipelinesAndDescriptorSetsInit
+        // Starter RenderPass: init only, create() is in pipelinesAndDescriptorSetsInit
+        createRenderPass();
 
         DSLshadow.init(BP, {{0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, VK_SHADER_STAGE_VERTEX_BIT,
                              static_cast<int>(sizeof(ShadowUBO)), 1}});
@@ -58,13 +63,15 @@ class ShadowMapper {
         VkPushConstantRange pk{};
         pk.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
         pk.offset = 0;
-        pk.size = sizeof(uint32_t); // layer = light * 6 + face
+        // layer = light * 6 + face
+        pk.size = sizeof(uint32_t);
 
         pipeline.init(BP, VD, prm.vertShader, prm.fragShader, {&DSLshadow}, {pk});
-        pipeline.setCullMode(VK_CULL_MODE_NONE); // robust against the cube-map winding flip
+        // robust against the cube-map winding flip
+        pipeline.setCullMode(VK_CULL_MODE_NONE);
     }
 
-    // Call in localInit(), AFTER scene.init(...) (and after you set DPSZs).
+    // Called in localInit(), after scene.init(...) and before the descriptor pool is created.
     // Collects the casters and reserves descriptor pool space for them.
     // Only instances whose model uses the same VertexDescriptor given to init()
     // are considered (the shadow pipeline has a single vertex layout).
@@ -91,25 +98,25 @@ class ShadowMapper {
         std::cout << "ShadowMapper: " << casters.size() << " shadow casters, " << prm.lightCount << " lights\n";
     }
 
-    // ------------------------------------- pipelinesAndDescriptorSetsInit
     void pipelinesAndDescriptorSetsInit() {
-        renderPass.create();     // VkRenderPass (+ placeholder image and framebuffers, replaced below)
-        bindLayerFramebuffers(); // one framebuffer per shadow layer
+        // VkRenderPass (+ placeholder image and framebuffers, replaced below)
+        renderPass.create();
+        // one framebuffer per shadow layer
+        bindLayerFramebuffers();
         pipeline.create(&renderPass);
         for (auto &c : casters)
             c.ds.init(BP, &DSLshadow, {});
     }
 
-    // ------------------------------------------------ updateUniformBuffer
-    // Call before rendering the shadow maps with the world-space position of every shadow-casting
-    // light (light i here = shadow layers 6i..6i+5, matched in the GUBO by lightParams.w).
+    // Writes the world-space position of every shadow-casting light (light i = shadow layers 6i..6i+5)
     void updateUniformBuffer(int currentImage, const std::vector<glm::vec4> &lightPos) {
         if (lightPos.size() != prm.lightCount)
             throw std::runtime_error("ShadowMapper: updateUniformBuffer needs one position per light");
 
         ShadowUBO u{};
+        // w = guard band scale
         u.params = glm::vec4(prm.nearPlane, prm.farPlane, (float)prm.lightCount,
-                             1.0f - 2.0f * GuardTexels / (float)prm.resolution); // w = guard band scale
+                             1.0f - 2.0f * GuardTexels / (float)prm.resolution);
         for (uint32_t i = 0; i < prm.lightCount; i++)
             u.lightPos[i] = lightPos[i];
 
@@ -120,7 +127,6 @@ class ShadowMapper {
         }
     }
 
-    // ------------------------------------------------ caster selection
     // Return true if the instance must be drawn in the shadow maps of the given light.
     using LightCasterFilter = std::function<bool(uint32_t light, const Instance &)>;
 
@@ -134,9 +140,7 @@ class ShadowMapper {
                     lightCasters[l].push_back(c);
     }
 
-    // ------------------------------------------------ command buffer
-    // Record the shadow pass. Call BEFORE RP.begin(...) of your main pass,
-    // inside the same command buffer (or in a command buffer with a lower order).
+    // Records the shadow passes, before the render pass that reads them (same or earlier command buffer)
     void populateCommandBuffer(VkCommandBuffer cb, int currentImage) {
         auto draw = [&](Caster &c) {
             c.ds.bind(cb, pipeline, 0, currentImage);
@@ -145,7 +149,8 @@ class ShadowMapper {
         };
 
         for (uint32_t layer = 0; layer < layerCount; layer++) {
-            renderPass.begin(cb, layer); // framebuffer #layer renders into shadow layer #layer
+            // framebuffer #layer renders into shadow layer #layer
+            renderPass.begin(cb, layer);
 
             pipeline.bind(cb);
             vkCmdPushConstants(cb, pipeline.pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(uint32_t), &layer);
@@ -161,23 +166,21 @@ class ShadowMapper {
         }
     }
 
-    // Use as the external (fromInstance = false) texture of your TechniqueRef:
-    // it is the `sampler2DArrayShadow shadowMaps` binding of the scene DescriptorSet.
+    // Shadow image and comparison sampler, read by lightmap_bake.frag
     VkDescriptorImageInfo getViewAndSampler() const {
         return {sampler, shadowView, VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL};
     }
 
     uint32_t getLightCount() const { return prm.lightCount; }
 
-    // ------------------------------------- pipelinesAndDescriptorSetsCleanup
     void pipelinesAndDescriptorSetsCleanup() {
         pipeline.cleanup();
-        renderPass.cleanup(); // framebuffers, VkRenderPass
+        // framebuffers, VkRenderPass
+        renderPass.cleanup();
         for (auto &c : casters)
             c.ds.cleanup();
     }
 
-    // ------------------------------------------------------- localCleanup
     void localCleanup() {
         renderPass.destroy();
         pipeline.destroy();
@@ -196,25 +199,32 @@ class ShadowMapper {
     struct Caster {
         Instance *inst = nullptr;
         Model *model = nullptr;
-        DescriptorSet ds; // model matrix + light data, one UBO per swap-chain image
+        // model matrix + light data, one UBO per swap-chain image
+        DescriptorSet ds;
     };
     Scene *scene = nullptr;
     std::vector<Caster> casters;
-    std::vector<std::vector<uint32_t>> lightCasters; // casters drawn by each light (indices in casters)
+    // casters drawn by each light (indices in casters)
+    std::vector<std::vector<uint32_t>> lightCasters;
 
     BaseProject *BP = nullptr;
     VkDevice device = VK_NULL_HANDLE;
     VkPhysicalDevice physDevice = VK_NULL_HANDLE;
     VertexDescriptor *VD = nullptr;
     ShadowMapperParams prm;
-    uint32_t layerCount = 0; // lightCount * 6
+    // lightCount * 6
+    uint32_t layerCount = 0;
 
-    VkImage shadowImage = VK_NULL_HANDLE; // depth, 2D array, layerCount layers
+    // depth, 2D array, layerCount layers
+    VkImage shadowImage = VK_NULL_HANDLE;
     VkDeviceMemory shadowMem = VK_NULL_HANDLE;
-    VkImageView shadowView = VK_NULL_HANDLE; // 2D_ARRAY view, sampled by the scene shader
-    std::vector<VkImageView> layerViews;     // one 2D view per layer, framebuffer targets
+    // 2D_ARRAY view, sampled by the light map bake
+    VkImageView shadowView = VK_NULL_HANDLE;
+    // one 2D view per layer, framebuffer targets
+    std::vector<VkImageView> layerViews;
     VkFormat depthFormat = VK_FORMAT_D32_SFLOAT;
-    bool linearCompare = true; // depth format supports linear filtering (hardware PCF)
+    // depth format supports linear filtering (hardware PCF)
+    bool linearCompare = true;
 
     VkSampler sampler = VK_NULL_HANDLE;
 
@@ -222,7 +232,7 @@ class ShadowMapper {
     Pipeline pipeline;
     RenderPass renderPass{};
 
-    // ---- Vulkan helpers (BaseProject's are protected) -----------------------
+    // Vulkan helpers: those of BaseProject are protected
     uint32_t findMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags props) {
         VkPhysicalDeviceMemoryProperties mp;
         vkGetPhysicalDeviceMemoryProperties(physDevice, &mp);
@@ -394,7 +404,8 @@ class ShadowMapper {
         si.anisotropyEnable = VK_FALSE;
         si.maxAnisotropy = 1.0f;
         si.compareEnable = VK_TRUE;
-        si.compareOp = VK_COMPARE_OP_LESS_OR_EQUAL; // lit when ref <= stored depth
+        // lit when ref <= stored depth
+        si.compareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
         si.minLod = 0.0f;
         si.maxLod = 0.0f;
         si.borderColor = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE;

@@ -5,15 +5,15 @@ const float CameraController::nearPlane = 0.1f;
 const float CameraController::farPlane = 100.0f;
 
 glm::vec3 CameraController::computePos(glm::vec3 pos, glm::vec3 m, glm::vec3 r, float deltaT) {
-    Yaw += ROT_SPEED * deltaT * r.y;   // y
-    Pitch += ROT_SPEED * deltaT * r.x; // x
+    Yaw += ROT_SPEED * deltaT * r.y;
+    Pitch += ROT_SPEED * deltaT * r.x;
     Pitch = glm::clamp(Pitch, glm::radians(-89.0f), glm::radians(89.0f));
 
     glm::vec3 walkForward = glm::normalize(glm::vec3(sin(Yaw), 0.0f, -cos(Yaw)));
     glm::vec3 right = glm::normalize(glm::cross(walkForward, glm::vec3(0, 1, 0)));
 
-    pos += walkForward * MOVE_SPEED * deltaT * -(m.z); // z
-    pos += right * MOVE_SPEED * deltaT * m.x;          // x
+    pos += walkForward * MOVE_SPEED * deltaT * -(m.z);
+    pos += right * MOVE_SPEED * deltaT * m.x;
 
     return pos;
 }

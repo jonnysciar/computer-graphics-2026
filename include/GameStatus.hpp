@@ -44,7 +44,7 @@ class GameStatus : public Listener<Key> {
 
     void loadLights(std::string_view jsonFile);
     void loadDoors(std::string_view jsonFile, SceneLoader *sceneLoader);
-    // Call after loadDoors; without the ghost_7 instance there is no ghost
+    // Without the ghost_7 instance there is no ghost
     void loadGhost(SceneLoader *sceneLoader);
     void onEvent(Key key) override;
 

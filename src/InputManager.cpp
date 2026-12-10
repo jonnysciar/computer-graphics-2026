@@ -10,7 +10,7 @@ void InputManager::updateMouseInput(GameStatus &p) {
 
     // Convert to NDC (Normalized Device Coordinates: -1 to +1)
     //   X: -1 (left) to +1 (right)
-    //   Y: -1 (bottom) to +1 (top)
+    //   Y: -1 (top) to +1 (bottom), as in Vulkan
     mouseState.ndcX = (static_cast<float>(mouseState.pixelX) / windowWidth) * 2.0f - 1.0f;
     mouseState.ndcY = -(1.0f - (static_cast<float>(mouseState.pixelY) / windowHeight) * 2.0f);
 
