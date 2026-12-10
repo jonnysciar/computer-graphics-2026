@@ -9,7 +9,8 @@ layout(location = 3) in vec4 fragTan;
 layout(location = 0) out vec4 outColor;
 
 layout(binding = 1, set = 0) uniform LightUniformBufferObject {
-    vec4 lightColor;   // rgb = colour of light i, a = on/off
+    // rgb = colour of light i, a = on/off
+    vec4 lightColor;
     vec4 playerPos;
 } lubo;
 

@@ -15,18 +15,22 @@ class BaseProjectAccess : public BaseProject {
 
 struct StaticPointLight {
     glm::vec4 position;
-    glm::vec4 color; // rgb: color, a: g params
+    // rgb: color, a: g params
+    glm::vec4 color;
 };
 
 class StaticLightMapper {
   public:
     struct BakeUniforms {
         glm::vec4 params;
-        StaticPointLight lights[128]; // 32-byte struct, alignas(16) from the vec3 is enough
+        // 32-byte struct, the same layout as in lightmap_bake.frag
+        StaticPointLight lights[128];
     };
 
-    struct LightmapInfo { // per-instance, std140-friendly
-        glm::vec4 rect;   // atlas offset.xy, size.xy
+    // per-instance, std140-friendly
+    struct LightmapInfo {
+        // atlas offset.xy, size.xy
+        glm::vec4 rect;
         glm::vec4 boxMin;
         glm::vec4 boxSize;
     };
@@ -131,7 +135,8 @@ class StaticLightMapper {
     // Resize-safe, called from pipelinesAndDescriptorSetsInit()
     void pipelinesAndDescriptorSetsInit(VkDescriptorImageInfo shadowInfo, VkDescriptorImageInfo doorShadowInfo) {
         p.create(&rp);
-        ds.init(this->bp, &dsl, {shadowInfo, doorShadowInfo}); // linkSize 0 -> VaSs[0]
+        // Bindings 1 and 2: static and door shadow maps
+        ds.init(this->bp, &dsl, {shadowInfo, doorShadowInfo});
     }
 
     // Counterpart, called from pipelinesAndDescriptorSetsCleanup()
@@ -142,8 +147,10 @@ class StaticLightMapper {
 
     // Called once from SceneLoader::cleanUp()
     void localCleanup() {
-        p.destroy();   // shader modules
-        dsl.cleanup(); // descriptor set layout
+        // shader modules
+        p.destroy();
+        // descriptor set layout
+        dsl.cleanup();
         rp.cleanup();
         rp.destroy();
     }
@@ -160,7 +167,8 @@ class StaticLightMapper {
             }
         }
 
-        rp.begin(cmd, 0); // the baker's render pass has a single framebuffer
+        // the baker's render pass has a single framebuffer
+        rp.begin(cmd, 0);
         p.bind(cmd);
         for (Instance *inst : instances) {
             BakePushConstants pc{inst->Wm, lmInfo.at(inst)};

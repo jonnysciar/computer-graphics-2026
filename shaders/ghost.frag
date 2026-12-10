@@ -8,7 +8,8 @@ layout(location = 2) in vec2 fragUV;
 layout(location = 0) out vec4 outColor;
 
 layout(binding = 1, set = 0) uniform LightUniformBufferObject {
-    vec4 lightColor; // rgb = emitted colour, a = opacity
+    // rgb = emitted colour, a = opacity
+    vec4 lightColor;
     vec4 playerPos;
 } lubo;
 

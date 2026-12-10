@@ -121,7 +121,8 @@ class Ghost {
         if (len < 1e-4f)
             return;
         pos += d / len * std::min(len, SPEED * dt);
-        yaw = std::atan2(d.x, d.y); // the model faces +Z
+        // the model faces +Z
+        yaw = std::atan2(d.x, d.y);
     }
 
     void chase(glm::vec2 player, float dt) {
@@ -155,7 +156,8 @@ class Ghost {
 
     void pose() {
         if (state == State::Gone) {
-            instance->Wm = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -1000.0f, 0.0f)); // beyond the far plane
+            // beyond the far plane
+            instance->Wm = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -1000.0f, 0.0f));
             return;
         }
 

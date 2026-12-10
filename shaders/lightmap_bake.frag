@@ -2,14 +2,17 @@
 #extension GL_ARB_separate_shader_objects : enable
 
 struct StaticPointLight {
-    vec4 position; // xyz: position 
-    vec4 color; // rgb: color, a: g params
+    // xyz: position
+    vec4 position;
+    // rgb: color, a: g params
+    vec4 color;
 };
 
 const int MAX_STATIC_LIGHTS = 128;
 
 layout(set = 0, binding = 0) uniform BakeUniforms {
-    vec4 params; // x: lights count, y: enable shadows
+    // x: lights count, y: enable shadows
+    vec4 params;
     StaticPointLight lights[MAX_STATIC_LIGHTS];
 } ubo;
 
@@ -22,17 +25,18 @@ layout(location = 1) in vec3 fragNorm;
 layout(location = 0) out vec4 outIrradiance;
 layout(location = 1) out vec4 outDirection;
 
-// ------------------------------------------------------------
 //  OMNIDIRECTIONAL SHADOWS (hardware PCF)
-// ------------------------------------------------------------
-// These three MUST match the C++ side
-#define SHADOW_NEAR          0.1    // = ShadowMapperParams::nearPlane
-#define SHADOW_FAR           100.0  // = ShadowMapperParams::farPlane
-#define SHADOW_GUARD_TEXELS  4.0    // = ShadowMapper::GuardTexels
+// = ShadowMapperParams::nearPlane
+#define SHADOW_NEAR          0.1
+// = ShadowMapperParams::farPlane
+#define SHADOW_FAR           100.0
+// = ShadowMapper::GuardTexels
+#define SHADOW_GUARD_TEXELS  4.0
 
 const float SHADOW_BIAS = 0.05;
 const float SHADOW_NORMAL_OFFSET = 0.05;
-const float LIGHT_CUTOFF = 1e-4; // lights contributing less than this are skipped
+// lights contributing less than this are skipped
+const float LIGHT_CUTOFF = 1e-4;
 
 const float SHADOW_A = SHADOW_FAR / (SHADOW_FAR - SHADOW_NEAR);
 const float SHADOW_B = -SHADOW_FAR * SHADOW_NEAR / (SHADOW_FAR - SHADOW_NEAR);
@@ -115,7 +119,7 @@ void main() {
         float NdotL = max(dot(N, L), 0.0);
         if (NdotL <= 0.0) continue;
 
-        // same attenuation as the runtime formula
+        // Attenuation (g / d)^2, times NdotL
         vec3 c = ubo.lights[i].color.rgb * pow(ubo.lights[i].color.a * invD, 2.0) * NdotL;
         if (max(c.r, max(c.g, c.b)) < 1e-4) continue;
 
@@ -126,14 +130,18 @@ void main() {
             if (vis <= 0.0) continue;
         }
 
-        vec3 e = c * vis;                                   // c already includes NdotL
+        // c already includes NdotL
+        vec3 e = c * vis;
         irr += e;
 
-        float w = dot(e, vec3(0.2126, 0.7152, 0.0722));     // luminance weight
+        // luminance weight
+        float w = dot(e, vec3(0.2126, 0.7152, 0.0722));
         dirAccum += L * w;
         wSum += w;
     }
 
-    outIrradiance = vec4(irr, 1.0);          // alpha = coverage
-    outDirection  = vec4(dirAccum, wSum);    // rgb = sum(w * L), a = sum(w)
+    // alpha = coverage
+    outIrradiance = vec4(irr, 1.0);
+    // rgb = sum(w * L), a = sum(w)
+    outDirection  = vec4(dirAccum, wSum);
 }

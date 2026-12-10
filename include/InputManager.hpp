@@ -7,11 +7,15 @@
 class GameStatus;
 
 struct MouseState {
-    double pixelX, pixelY; // Position in pixels (window coordinates)
-    float ndcX, ndcY;      // Position in NDC (-1 to +1)
+    // Position in pixels (window coordinates)
+    double pixelX, pixelY;
+    // Position in NDC (-1 to +1)
+    float ndcX, ndcY;
 
-    bool leftJustClicked;  // True only on the frame when pressed
-    bool leftJustReleased; // True only on the frame when released
+    // True only on the frame when pressed
+    bool leftJustClicked;
+    // True only on the frame when released
+    bool leftJustReleased;
 
     MouseState() : pixelX(0.0), pixelY(0.0), ndcX(0.0f), ndcY(0.0f), leftJustClicked(false), leftJustReleased(false) {}
 };
@@ -44,7 +48,7 @@ class InputManager : public Listenable<Key>,
     // Updates mouse position and button states
     void updateMouseInput(GameStatus &p);
 
-    // True only on the frame in which the key goes from released to pressed
+    // Notifies each key on the frame it is released
     void updatePressedKeys(GameStatus &p);
 
   public:

@@ -7,7 +7,8 @@ layout(location = 1) in float fragDepth;
 layout(location = 0) out vec4 outColor;
 
 layout(binding = 1, set = 0) uniform UniformBufferObject {
-    vec4 params; // x = cutoff distance
+    // x = cutoff distance
+    vec4 params;
 } ubo;
 
 layout(binding = 2, set = 0) uniform sampler2D textureMap;

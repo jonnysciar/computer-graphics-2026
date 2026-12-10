@@ -65,8 +65,10 @@ HudManager::HudManager(BaseProject *basep, int w, int h) : bp(basep) {
     tex.init(bp, "assets/textures/hud/hud_frames.png");
 
     AttachmentProperties color = (*RenderPass::getStandardAttchmentsProperties(AT_SURFACE_NOAA_DEPTH, bp))[0];
-    color.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;             // keep the scene
-    color.initialLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR; // as left by the scene pass
+    // keep the scene
+    color.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+    // as left by the scene pass
+    color.initialLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
     color.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
     std::vector<AttachmentProperties> props = {color};
 

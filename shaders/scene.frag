@@ -1,9 +1,7 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
 
-// ------------------------------------------------------------
 //  INPUT / OUTPUT
-// ------------------------------------------------------------
 layout(location = 0) in vec3 fragPos;
 layout(location = 1) in vec3 fragNorm;
 layout(location = 2) in vec2 fragUV;
@@ -12,17 +10,14 @@ layout(location = 4) in vec2 fragLightUV;
 
 layout(location = 0) out vec4 outColor;
 
-// ------------------------------------------------------------
 //  UNIFORMS
-// ------------------------------------------------------------
 layout(binding = 1, set = 0) uniform GlobalUniformBufferObject {
     vec4 playerPos;
-    vec4 settings; //x = shading technique
+    //x = shading technique
+    vec4 settings;
 } gubo;
 
-// ------------------------------------------------------------
 //  TEXTURE MAPS
-// ------------------------------------------------------------
 layout(binding = 2, set = 0) uniform sampler2D textureMap[5];
 layout(binding = 3, set = 0) uniform sampler2D lightMap;
 layout(binding = 4, set = 0) uniform sampler2D lightDirMap;
@@ -31,9 +26,12 @@ const float PI = 3.14159265359;
 
 mat3 computeTBN(vec3 N, vec3 T, float tangentW) {
     N = normalize(N);
-    T = normalize(T - dot(T, N) * N); // Gram-Schmidt re-orthogonalization
-    vec3 B = cross(N, T) * tangentW; // w holds the handedness (+1 / -1)
-    return mat3(T, B, N); // columns: tangent space -> world space
+    // Gram-Schmidt re-orthogonalization
+    T = normalize(T - dot(T, N) * N);
+    // w holds the handedness (+1 / -1)
+    vec3 B = cross(N, T) * tangentW;
+    // columns: tangent space -> world space
+    return mat3(T, B, N);
 }
 
 vec3 computeNormalMap(mat3 TBN) {
@@ -51,15 +49,17 @@ float pow5(float x) {
     return x2 * x2 * x;
 }
 
-// ------------------------------------------------------------
 //  BRDFs. Everything that does not depend on L is precomputed once per fragment
-// ------------------------------------------------------------
 struct BrdfConst {
     // Cook-Torrance
-    float a2; // alpha^2 of GGX
-    float kG; // Schlick-GGX k
-    float Gv; // geometry term for the view direction (loop-invariant)
-    float specScale; // dielectric/metal specular scale
+    // alpha^2 of GGX
+    float a2;
+    // Schlick-GGX k
+    float kG;
+    // geometry term for the view direction (loop-invariant)
+    float Gv;
+    // dielectric/metal specular scale
+    float specScale;
     // Blinn-Phong
     float shininess;
     float normFactor;
@@ -118,10 +118,12 @@ vec3 computeLight(vec3 albedo) {
     float ao = texture(textureMap[4], fragUV).r;
 
     mat3 TBN = computeTBN(fragNorm, fragTan.xyz, fragTan.w);
-    vec3 N = normalize(computeNormalMap(TBN));   // detail normal (normal map)
+    // detail normal (normal map)
+    vec3 N = normalize(computeNormalMap(TBN));
 
     vec3 V = normalize(gubo.playerPos.xyz - fragPos);
-    vec3 Ng = normalize(fragNorm);               // geometric normal: what the bake used
+    // geometric normal: what the bake used
+    vec3 Ng = normalize(fragNorm);
     float NdotV = max(dot(N, V), 0.0001);
 
     vec3 F0 = computeF0(albedo, metallic);
@@ -129,12 +131,16 @@ vec3 computeLight(vec3 albedo) {
     const int mode = int(gubo.settings.x);
     BrdfConst brdf = precomputeBrdf(metallic, roughness, NdotV);
 
-    // ---- baked data ----
-    vec4 e4 = texture(lightMap, fragLightUV);      // rgb = irradiance, a = coverage
-    vec4 d4 = texture(lightDirMap, fragLightUV);   // rgb = sum(w * L), a = sum(w)
+    // Baked data
+    // rgb = irradiance, a = coverage
+    vec4 e4 = texture(lightMap, fragLightUV);
+    // rgb = sum(w * L), a = sum(w)
+    vec4 d4 = texture(lightDirMap, fragLightUV);
 
-    float cov = max(e4.a, 1e-3);                   // un-premultiply by coverage (fixes edge bleeding)
-    vec3  E   = (e4.a > 0.01) ? e4.rgb / cov : vec3(0.05);   // small fallback if fully uncovered
+    // un-premultiply by coverage (fixes edge bleeding)
+    float cov = max(e4.a, 1e-3);
+    // small fallback if fully uncovered
+    vec3  E   = (e4.a > 0.01) ? e4.rgb / cov : vec3(0.05);
     vec3  Dv  = d4.rgb / cov;
     float W   = d4.a   / cov;
     float len = length(Dv);
@@ -144,11 +150,14 @@ vec3 computeLight(vec3 albedo) {
     vec3 direct = flatDiffuse;
 
     if (e4.a > 0.01 && len > 1e-4 && W > 1e-5) {
-        vec3  Ld     = Dv / len;                          // dominant light direction
-        float conf   = clamp(len / W, 0.0, 1.0);          // 1 = one dominant light, ~0 = lights cancel
+        // dominant light direction
+        vec3  Ld     = Dv / len;
+        // 1 = one dominant light, ~0 = lights cancel
+        float conf   = clamp(len / W, 0.0, 1.0);
         float NdotLg = max(dot(Ng, Ld), 0.1);
         float NdotL  = max(dot(N, Ld), 0.0);
-        vec3  Lcol   = E / NdotLg;                        // radiance of the dominant light (shadow included)
+        // radiance of the dominant light (shadow included)
+        vec3  Lcol   = E / NdotLg;
 
         vec3 fr;
         if (mode == 1) fr = blinnPhong(albedo, metallic, F0, N, V, Ld, NdotL, brdf);
@@ -163,10 +172,8 @@ vec3 computeLight(vec3 albedo) {
     return direct * ao + ambient;
 }
 
-// ============================================================
 //  MAIN
-// ============================================================
 void main() {
-    vec4 base = texture(textureMap[0], fragUV); // sampled once instead of twice
+    vec4 base = texture(textureMap[0], fragUV);
     outColor = vec4(computeLight(base.rgb), base.a);
 }

@@ -1,5 +1,3 @@
-// This has been adapted from the Vulkan tutorial
-
 #include "Game.hpp"
 
 #include "AnimationController.hpp"
@@ -16,7 +14,6 @@
 #include <algorithm>
 #include <memory>
 
-// What to do when the window changes size
 void Game::onWindowResize(int w, int h) {
     std::cout << "Window resized to: " << w << " x " << h << "\n";
 
@@ -27,8 +24,6 @@ void Game::onWindowResize(int w, int h) {
     cameraController.onResize(w, h);
 }
 
-// Here you load and setup all your Vulkan Models and Texutures.
-// Here you also create your Descriptor set layouts and load the shaders for the pipelines
 void Game::localInit() {
     sceneLoader = std::make_unique<SceneLoader>(this, "assets/models/scene.json", device, physicalDevice, windowWidth,
                                                 windowHeight);
@@ -61,13 +56,11 @@ void Game::localInit() {
     hudManager->subscribeElements(*inputManager);
 }
 
-// Here you create your pipelines and Descriptor Sets!
 void Game::pipelinesAndDescriptorSetsInit() {
     sceneLoader->pipelinesAndDescriptorSetsInit();
     hudManager->pipelinesAndDescriptorSetsInit();
 }
 
-// Here is where you update the uniforms.
 void Game::updateUniformBuffer(uint32_t currentImage) {
     float deltaT = handleMovement();
 
@@ -99,7 +92,6 @@ void Game::populateCommandBufferAccess(VkCommandBuffer commandBuffer, int curren
 }
 
 void Game::setWindowParameters() {
-    // window size, titile and initial background
     windowWidth = 800;
     windowHeight = 600;
     windowTitle = "The Haunted Castle";

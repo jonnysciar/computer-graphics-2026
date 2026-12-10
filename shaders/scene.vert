@@ -37,8 +37,10 @@ vec2 lightmapUV(vec3 pLocal, vec3 nLocal, vec4 rect, vec3 boxMin, vec3 boxSize, 
     vec3 t = clamp((pLocal - boxMin) / max(boxSize, vec3(1e-4)), 0.0, 1.0);
     vec2 c = (axis == 0) ? t.yz : ((axis == 1) ? t.xz : t.xy);
 
-    c = mix(vec2(0.03), vec2(0.97), c);          // inset: avoids bleeding between charts
-    vec2 cell = (vec2(float(axis), side) + c) / vec2(3.0, 2.0);   // 3x2 chart grid
+    // inset: avoids bleeding between charts
+    c = mix(vec2(0.03), vec2(0.97), c);
+    // 3x2 chart grid
+    vec2 cell = (vec2(float(axis), side) + c) / vec2(3.0, 2.0);
     return rect.xy + cell * rect.zw;
 }
 
@@ -49,6 +51,5 @@ void main() {
     fragUV = inUV;
     fragTan = vec4(normalize(mat3(ubo.mMat) * inTangent.xyz), inTangent.w);
 
-    // in main(), delete worldPos/worldNormal/projected/fract and write:
     fragLightUV = lightmapUV(inPosition, inNorm, ubo.lmRect, ubo.lmBoxMin.xyz, ubo.lmBoxSize.xyz, ubo.lmBoxMin.w);
 }

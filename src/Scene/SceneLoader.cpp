@@ -260,7 +260,8 @@ void SceneLoader::computeRoomBounds() {
         if (!inst->C || !(id.starts_with("Wall_") || id.starts_with("Roof_")))
             continue;
 
-        const int room = std::atoi(id.c_str() + 5); // "Wall_<room>_..." / "Roof_<room>"
+        // "Wall_<room>_..." / "Roof_<room>"
+        const int room = std::atoi(id.c_str() + 5);
         const AABBextents e = inst->C->getExtents();
         auto [it, isNew] = roomBounds.try_emplace(room, e);
         if (isNew)
@@ -308,7 +309,6 @@ SceneLoader::SceneLoader(BaseProject *bp, std::string_view scene_json, VkDevice 
         }
     }
 
-    // TODO check
     this->bp->DPSZs.uniformBlocksInPool += numElem * 20;
     this->bp->DPSZs.texturesInPool += numElem * 20;
     this->bp->DPSZs.setsInPool += numElem * 10;
@@ -503,7 +503,8 @@ void SceneLoader::buildLightmapLayout() {
         Instance *inst = generalInstances[k];
         auto *m = scene.M[inst->Mid];
 
-        const size_t stride = m->getVD()->Bindings[0].stride; // == sizeof(Vertex)
+        // == sizeof(Vertex)
+        const size_t stride = m->getVD()->Bindings[0].stride;
         const size_t count = m->vertices.size() / stride;
 
         glm::vec3 mn(FLT_MAX), mx(-FLT_MAX);
@@ -520,7 +521,8 @@ void SceneLoader::buildLightmapLayout() {
         for (size_t t = 0; planar && t + 2 < m->indices.size(); t += 3) {
             const glm::vec3 a = posAt(m->indices[t]);
             const glm::vec3 n = glm::cross(posAt(m->indices[t + 1]) - a, posAt(m->indices[t + 2]) - a);
-            planar = n.y > 0.5f * glm::length(n); // within 60° of up: rounding makes vertical walls slightly positive
+            // within 60° of up: rounding makes vertical walls slightly positive
+            planar = n.y > 0.5f * glm::length(n);
             areaXZ += 0.5f * n.y;
         }
         planar = planar && areaXZ <= 1.001f * (mx.x - mn.x) * (mx.z - mn.z);

@@ -8,10 +8,14 @@
 #include <modules/Animations.hpp>
 
 enum class AnimPlayMode {
-    ForwardOnce, // Plays 0 -> duration once
-    ReverseOnce, // Plays duration -> 0 once
-    PingPong,    // Reverses direction between 0 and duration
-    Loop         // Continuously loops 0 -> duration
+    // Plays 0 -> duration once
+    ForwardOnce,
+    // Plays duration -> 0 once
+    ReverseOnce,
+    // Reverses direction between 0 and duration
+    PingPong,
+    // Continuously loops 0 -> duration
+    Loop
 };
 
 struct AnimClipEntry {

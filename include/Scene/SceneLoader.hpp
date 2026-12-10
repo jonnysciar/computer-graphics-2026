@@ -41,7 +41,6 @@ class SceneLoader {
     bool renderShadows;
     bool firstShadows{true};
 
-    // world matrix and bounds of each instance at the last check, to detect the objects that moved
     std::vector<glm::mat4> lastWm;
     std::vector<AABBextents> lastBox;
 

@@ -1,6 +1,5 @@
 #include "Game.hpp"
 
-// This is the main: probably you do not need to touch this!
 int main() {
     Game app;
 

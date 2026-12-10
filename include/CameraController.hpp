@@ -27,7 +27,6 @@ class CameraController {
 
     CameraController() = default;
 
-    // If collisionDetector is given, the movement is stopped by the solid colliders
     glm::vec3 computePos(glm::vec3 pos, glm::vec3 m, glm::vec3 r, float deltaT);
     void updateViewPrjMat(glm::vec3 pos);
     glm::mat4 computeAttachedModelMat(glm::vec3 pos, glm::vec3 localOffset) const;
